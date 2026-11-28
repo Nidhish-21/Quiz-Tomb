@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Sunset orange cover">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d0a05" />
+      <stop offset="55%" stop-color="#7a2b12" />
+      <stop offset="100%" stop-color="#e0662f" />
+    </linearGradient>
+    <radialGradient id="r" cx="80%" cy="0%" r="55%">
+      <stop offset="0%" stop-color="#ffb36b" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#ffb36b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)" />
+  <rect width="400" height="300" fill="url(#r)" />
+  <circle cx="330" cy="52" r="28" fill="#ffb36b" fill-opacity="0.7" />
+  <path d="M0 240 C120 200 260 270 400 230 V300 H0 Z" fill="#1d0a05" fill-opacity="0.5" />
+</svg>

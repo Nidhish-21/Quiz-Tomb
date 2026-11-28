@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Ocean blue cover">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#04141d" />
+      <stop offset="55%" stop-color="#0e4a63" />
+      <stop offset="100%" stop-color="#2b93b8" />
+    </linearGradient>
+    <radialGradient id="r" cx="80%" cy="0%" r="55%">
+      <stop offset="0%" stop-color="#7fd8ff" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#7fd8ff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)" />
+  <rect width="400" height="300" fill="url(#r)" />
+  <g stroke="#7fd8ff" stroke-opacity="0.14" stroke-width="1">
+    <path d="M0 100 C120 130 280 70 400 110 M0 200 C120 230 280 170 400 210" fill="none" />
+  </g>
+</svg>

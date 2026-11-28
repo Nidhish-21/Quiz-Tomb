@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Stadium night cover">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07120d" />
+      <stop offset="48%" stop-color="#123026" />
+      <stop offset="100%" stop-color="#1f5570" />
+    </linearGradient>
+    <radialGradient id="r" cx="85%" cy="0%" r="55%">
+      <stop offset="0%" stop-color="#7fd8ff" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#7fd8ff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)" />
+  <rect width="400" height="300" fill="url(#r)" />
+  <g stroke="#7fd8ff" stroke-opacity="0.16" stroke-width="1">
+    <path d="M0 75 H400 M0 150 H400 M0 225 H400" />
+    <path d="M100 0 V300 M200 0 V300 M300 0 V300" />
+  </g>
+  <circle cx="340" cy="46" r="10" fill="#7fd8ff" fill-opacity="0.8" />
+</svg>

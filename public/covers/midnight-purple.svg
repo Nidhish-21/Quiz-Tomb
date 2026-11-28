@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Midnight purple cover">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d0718" />
+      <stop offset="58%" stop-color="#3b1d63" />
+      <stop offset="100%" stop-color="#7c4fc4" />
+    </linearGradient>
+    <radialGradient id="r" cx="20%" cy="0%" r="55%">
+      <stop offset="0%" stop-color="#c4a1ff" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#c4a1ff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)" />
+  <rect width="400" height="300" fill="url(#r)" />
+  <g fill="#c4a1ff" fill-opacity="0.7">
+    <circle cx="60" cy="60" r="2" /><circle cx="140" cy="40" r="1.5" /><circle cx="300" cy="70" r="2" /><circle cx="360" cy="140" r="1.5" />
+  </g>
+</svg>
