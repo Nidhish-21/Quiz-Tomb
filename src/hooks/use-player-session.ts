@@ -9,7 +9,7 @@ export interface StoredSession {
   displayName: string;
 }
 
-const keyFor = (code: string) => `sportify:session:${code}`;
+const keyFor = (code: string) => `quiztomb:session:${code}`;
 
 function read(code: string): StoredSession | null {
   if (typeof window === "undefined") return null;

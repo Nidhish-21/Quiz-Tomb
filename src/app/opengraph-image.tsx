@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Sportify Arena — live multiplayer sport quizzes";
+export const alt = "Quiz Tomb — live multiplayer quiz nights";
 
 /** Site-wide OG fallback for `/`, `/quizzes` and `/play` (SPEC §12.6). */
 export default function Image() {
@@ -27,7 +27,7 @@ export default function Image() {
             style={{
               width: 52,
               height: 52,
-              borderRadius: 14,
+              borderRadius: 26,
               background: "#0c1f17",
               border: "3px solid #b6f36a",
               display: "flex",
@@ -35,17 +35,24 @@ export default function Image() {
               justifyContent: "center",
             }}
           >
-            <div style={{ width: 16, height: 16, borderRadius: 999, background: "#b6f36a" }} />
+            <div
+              style={{
+                width: 18,
+                height: 18,
+                borderRadius: 999,
+                border: "3px solid #b6f36a",
+              }}
+            />
           </div>
-          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: -0.5 }}>Sportify Arena</div>
+          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: -0.5 }}>Quiz Tomb</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 80, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2 }}>
-            The arena is live.
+            The tomb is open.
           </div>
           <div style={{ fontSize: 34, color: "#9db3a8", maxWidth: 880 }}>
-            Zero-install live multiplayer quizzes. One link joins every device in the room.
+            Live multiplayer quizzes. One link joins every device in the room.
           </div>
         </div>
 

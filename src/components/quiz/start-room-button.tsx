@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
+import { getBrowserSupabaseClient } from "@/lib/supabase/browser";
 import { createRoomForSlug } from "@/actions/rooms";
 
 /**
@@ -27,7 +28,19 @@ export function StartRoomButton({ slug }: { slug: string }) {
     }
 
     if (result.code === "UNAUTHORIZED") {
-      router.push(`/host/login?next=/quizzes/${slug}`);
+      // Only send to sign-in when there really is no session; a signed-in host
+      // who does not own the quiz duplicates it first (H-2).
+      const supabase = getBrowserSupabaseClient();
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) {
+        router.push(`/host/login?next=/quizzes/${slug}`);
+        return;
+      }
+      toast({
+        tone: "warning",
+        title: "Duplicate this quiz to run it",
+        description: "Duplicate it from your dashboard, then start a room from your copy.",
+      });
       return;
     }
 

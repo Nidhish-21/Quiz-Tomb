@@ -16,20 +16,28 @@ export function createAdminClient(): SupabaseClient<Database> {
     env.SUPABASE_SECRET_KEY,
     {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      global: { headers: { "x-sportify-client": "admin" } },
+      global: { headers: { "x-quiz-tomb-client": "admin" } },
     },
   );
   return adminClient;
 }
 
-/** Publishable-key server client: used by join_room / submit_answer / snapshot RPCs. */
+/**
+ * Publishable-key (anonymous) server client.
+ *
+ * Kept for RPCs legitimately granted to `anon` only. The player RPCs
+ * (`join_room`, `get_room_snapshot`, `submit_answer`) were moved to the
+ * cookie-based `createServerSupabaseClient()` so PostgREST runs them as
+ * `authenticated` (audit C-1 / H-1 / M-1), so this client currently has no
+ * callers — prefer the authenticated client for anything player-facing.
+ */
 export function createPublicClient(): SupabaseClient<Database> {
   return createClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      global: { headers: { "x-sportify-client": "anon-rpc" } },
+      global: { headers: { "x-quiz-tomb-client": "anon-rpc" } },
     },
   );
 }

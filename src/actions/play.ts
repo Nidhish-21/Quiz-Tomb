@@ -1,6 +1,6 @@
 "use server";
 
-import { createPublicClient } from "@/lib/supabase/admin";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getApprovedUser } from "@/lib/auth";
 import { joinRoomSchema, snapshotSchema } from "@/lib/validation";
 import { RateLimiter, clientIp, fail, mapPgError, pgErrorMessage, withAction } from "./_helpers";
@@ -10,6 +10,11 @@ import type { ActionResult, JoinRoomResult, RoomSnapshot } from "@/lib/types";
 const ipLimiter = new RateLimiter(20, 60 * 1000);
 // 1 join / 2 s / room.
 const roomLimiter = new RateLimiter(1, 2000);
+// Snapshot reads are far more frequent than joins (M-6): 2 reads / s / IP.
+const snapshotIpLimiter = new RateLimiter(120, 60 * 1000);
+// 120 reads / s / room: a full 200-player room polls ~50/s, so live play keeps
+// working while a single-client scrape is still throttled.
+const snapshotRoomLimiter = new RateLimiter(240, 2000);
 
 export async function joinRoom(input: {
   code: string;
@@ -26,7 +31,7 @@ export async function joinRoom(input: {
     // never from client input, so one auth user maps to one participant row.
     const player = await getApprovedUser();
     if (!player) {
-      return fail<JoinRoomResult>("UNAUTHORIZED", "Sign in with an approved account to join a room.");
+      return fail<JoinRoomResult>("UNAUTHORIZED", "Sign in to join a room.");
     }
 
     const ip = await clientIp();
@@ -37,7 +42,9 @@ export async function joinRoom(input: {
       return fail<JoinRoomResult>("RATE_LIMITED", "That room is getting a lot of joins. Try again in 2 seconds.");
     }
 
-    const supabase = createPublicClient();
+    // The cookie-based client carries the player's access token, so PostgREST
+    // resolves the role to `authenticated` — `join_room` is revoked from anon.
+    const supabase = await createServerSupabaseClient();
     const { data, error } = await supabase.rpc("join_room", {
       p_code: parsed.data.code,
       p_display_name: parsed.data.displayName,
@@ -60,7 +67,24 @@ export async function getSnapshot(input: {
       return fail<RoomSnapshot>("VALIDATION", "That code doesn't look right.");
     }
 
-    const supabase = createPublicClient();
+    // Authorization lives in the action, not only in the RPC grant (H-1/M-6):
+    // an anonymous visitor never reaches `get_room_snapshot`.
+    const player = await getApprovedUser();
+    if (!player) {
+      return fail<RoomSnapshot>("UNAUTHORIZED", "Sign in to follow this room.");
+    }
+
+    const ip = await clientIp();
+    if (!snapshotIpLimiter.allow(ip)) {
+      return fail<RoomSnapshot>("RATE_LIMITED", "Too many refreshes. Wait a moment and try again.");
+    }
+    if (!snapshotRoomLimiter.allow(parsed.data.code)) {
+      return fail<RoomSnapshot>("RATE_LIMITED", "That room is refreshing very fast. Try again in 2 seconds.");
+    }
+
+    // `get_room_snapshot` is granted to `authenticated` only, so the RPC must
+    // run on the cookie-based client (H-1).
+    const supabase = await createServerSupabaseClient();
     const { data, error } = await supabase.rpc("get_room_snapshot", {
       p_code: parsed.data.code,
       p_session_token: parsed.data.sessionToken ?? null,

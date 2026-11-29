@@ -101,46 +101,71 @@ export async function getHostRoomData(
   return { snapshot, quiz, questions };
 }
 
-export async function getActiveRooms(): Promise<HostRoomSummary[]> {
+/** Shared room-row hydration for the host dashboard list. */
+async function summarizeActiveRooms(
+  admin: ReturnType<typeof createAdminClient>,
+  rows: RoomRow[],
+): Promise<HostRoomSummary[]> {
+  const quizIds = [...new Set(rows.map((row) => row.quiz_id))];
+
+  const quizzes = new Map<string, Quiz>();
+  for (const quizId of quizIds) {
+    const quiz = await getQuizById(quizId);
+    if (quiz) quizzes.set(quizId, quiz);
+  }
+
+  const counts = new Map<string, number>();
+  await Promise.all(
+    rows.map(async (row) => {
+      const { count } = await admin
+        .from("participants")
+        .select("*", { count: "exact", head: true })
+        .eq("room_id", row.id);
+      counts.set(row.code, count ?? 0);
+    }),
+  );
+
+  return rows.map((row) => ({
+    code: row.code,
+    quizId: row.quiz_id,
+    quizTitle: quizzes.get(row.quiz_id)?.title ?? "Deleted quiz",
+    status: row.status as HostRoomSummary["status"],
+    participantCount: counts.get(row.code) ?? 0,
+    createdAt: row.created_at,
+    expiresAt: row.expires_at,
+  }));
+}
+
+/**
+ * Active rooms for the host dashboard. Scoped to `hostId` when given, so a
+ * host only sees rooms opened for their own quizzes (H-2).
+ */
+export async function getActiveRooms(hostId?: string): Promise<HostRoomSummary[]> {
   try {
     const admin = createAdminClient();
-    const { data, error } = await admin
+
+    let query = admin
       .from("rooms")
       .select("*")
       .neq("status", "finished")
       .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false });
-    if (error) throw error;
 
-    const rows = (data ?? []) as RoomRow[];
-    const quizIds = [...new Set(rows.map((row) => row.quiz_id))];
-
-    const quizzes = new Map<string, Quiz>();
-    for (const quizId of quizIds) {
-      const quiz = await getQuizById(quizId);
-      if (quiz) quizzes.set(quizId, quiz);
+    if (hostId) {
+      const { data: ownedQuizzes, error: quizError } = await admin
+        .from("quizzes")
+        .select("id")
+        .eq("created_by", hostId);
+      if (quizError) throw quizError;
+      const ownedIds = ((ownedQuizzes ?? []) as { id: string }[]).map((row) => row.id);
+      if (ownedIds.length === 0) return [];
+      query = query.in("quiz_id", ownedIds);
     }
 
-    const counts = new Map<string, number>();
-    await Promise.all(
-      rows.map(async (row) => {
-        const { count } = await admin
-          .from("participants")
-          .select("*", { count: "exact", head: true })
-          .eq("room_id", row.id);
-        counts.set(row.code, count ?? 0);
-      }),
-    );
+    const { data, error } = await query;
+    if (error) throw error;
 
-    return rows.map((row) => ({
-      code: row.code,
-      quizId: row.quiz_id,
-      quizTitle: quizzes.get(row.quiz_id)?.title ?? "Deleted quiz",
-      status: row.status as HostRoomSummary["status"],
-      participantCount: counts.get(row.code) ?? 0,
-      createdAt: row.created_at,
-      expiresAt: row.expires_at,
-    }));
+    return summarizeActiveRooms(admin, (data ?? []) as RoomRow[]);
   } catch (err) {
     warn("active rooms", err);
     return [];

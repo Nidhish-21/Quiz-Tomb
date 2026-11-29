@@ -1,19 +1,20 @@
 import Link from "next/link";
 import { ArrowRight, Radio, ScanLine, Sparkles, Users } from "lucide-react";
-import { CATEGORIES, SITE_NAME } from "@/lib/constants";
+import { CATEGORIES, SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
 import { getCategoryCounts, getFeaturedQuizzes } from "@/lib/queries/quizzes";
 import { getLivePublicRoom } from "@/lib/queries/rooms";
 import { QuizGrid } from "@/components/quiz/quiz-grid";
+import { SampleQuizPreview } from "@/components/quiz/sample-quiz-preview";
 import { Container, Eyebrow, Section, SectionHeading } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
+import { FadeUp, StaggerGroup, StaggerItem } from "@/components/motion/primitives";
 import { formatRoomCode } from "@/lib/room-code";
 
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "Sportify Arena — Live multiplayer sport quizzes",
-  description:
-    "Zero-install live multiplayer quizzes. A host opens a room, shares one link, and players compete in real time on their own devices.",
+  title: "Quiz Tomb — Live multiplayer quiz nights",
+  description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
 };
 
@@ -26,37 +27,71 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* ---------- Hero ---------- */}
+      {/* ---------- Hero: staggered reveal + live sample-quiz preview ---------- */}
       <Section className="overflow-hidden pt-16 pb-14 sm:pt-24">
         <div aria-hidden className="court-lines" />
         <div aria-hidden className="court-arc top-[-180px] left-[-80px] h-[520px] w-[520px] opacity-50" />
-        <Container size="narrow" className="relative text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-lime-400/30 bg-lime-400/10 px-3.5 py-1.5 text-xs font-medium text-lime-400">
-            <Radio className="h-3.5 w-3.5" />
-            Live · zero install · zero login
-          </span>
-          <h1 className="font-display arena-rise mt-6 text-5xl leading-[0.95] font-semibold sm:text-7xl">
-            The arena is <span className="text-gradient-lime">live.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-mist-400 sm:text-lg">
-            {SITE_NAME} runs a real-time quiz in your meeting. A host opens a room, shares one link,
-            and every phone in the room competes on a live leaderboard.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/quizzes"
-              className="btn-sheen inline-flex h-13 items-center gap-2 rounded-full bg-lime-400 px-7 text-base font-semibold text-arena-950"
-            >
-              Browse quizzes
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-            <Link
-              href="/host/login"
-              className="inline-flex h-13 items-center gap-2 rounded-full border border-mist-100/25 px-7 text-base text-mist-100 transition-colors hover:border-lime-400 hover:text-lime-400"
-            >
-              <Sparkles className="h-5 w-5" />
-              Host a quiz
-            </Link>
+        <Container className="relative">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+            <StaggerGroup className="text-center lg:text-left">
+              <StaggerItem>
+                <span className="inline-flex items-center gap-2 rounded-full border border-lime-400/30 bg-lime-400/10 px-3.5 py-1.5 text-xs font-medium text-lime-400">
+                  <Radio className="h-3.5 w-3.5" />
+                  Live · one link · any device
+                </span>
+              </StaggerItem>
+
+              <StaggerItem>
+                <h1 className="font-display mt-6 text-5xl leading-[0.95] font-semibold sm:text-7xl">
+                  The tomb is <span className="text-gradient-lime">open.</span>
+                </h1>
+              </StaggerItem>
+
+              <StaggerItem>
+                <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-mist-400 lg:mx-0 sm:text-lg">
+                  {SITE_NAME} runs a real-time quiz in your meeting. A host opens a room, shares one
+                  link, and every phone in the room competes on a live leaderboard.
+                </p>
+              </StaggerItem>
+
+              <StaggerItem>
+                <div className="mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+                  <Link
+                    href="/quizzes"
+                    className="btn-sheen inline-flex h-13 items-center gap-2 rounded-full bg-lime-400 px-7 text-base font-semibold text-arena-950"
+                  >
+                    Browse quizzes
+                    <ArrowRight className="h-5 w-5" />
+                  </Link>
+                  <Link
+                    href="/host/login"
+                    className="inline-flex h-13 items-center gap-2 rounded-full border border-mist-100/25 px-7 text-base text-mist-100 transition-colors hover:border-lime-400 hover:text-lime-400"
+                  >
+                    <Sparkles className="h-5 w-5" />
+                    Host a quiz
+                  </Link>
+                </div>
+              </StaggerItem>
+
+              <StaggerItem>
+                <dl className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-mist-400 lg:justify-start">
+                  {[
+                    { label: "Up to", value: "200 players" },
+                    { label: "Setup", value: "60 seconds" },
+                    { label: "Cost", value: "Free" },
+                  ].map((fact) => (
+                    <div key={fact.label} className="flex items-baseline gap-2">
+                      <dt className="text-xs tracking-[0.18em] uppercase">{fact.label}</dt>
+                      <dd className="font-semibold text-mist-100">{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </StaggerItem>
+            </StaggerGroup>
+
+            <FadeUp delay={0.15} className="mx-auto w-full max-w-md lg:max-w-none">
+              <SampleQuizPreview />
+            </FadeUp>
           </div>
         </Container>
       </Section>
@@ -91,18 +126,20 @@ export default async function HomePage() {
       {/* ---------- Featured ---------- */}
       <Section className="pt-0">
         <Container>
-          <SectionHeading
-            title="Featured quizzes"
-            description="Pick a category and open a room. The Kabaddi Championship is ready for your next session."
-            action={
-              <Link
-                href="/quizzes"
-                className="inline-flex items-center gap-2 text-sm text-lime-400 hover:underline"
-              >
-                See all quizzes <ArrowRight className="h-4 w-4" />
-              </Link>
-            }
-          />
+          <FadeUp>
+            <SectionHeading
+              title="Featured quizzes"
+              description="Pick a category and open a room. Every quiz here is ready for your next session."
+              action={
+                <Link
+                  href="/quizzes"
+                  className="inline-flex items-center gap-2 text-sm text-lime-400 hover:underline"
+                >
+                  See all quizzes <ArrowRight className="h-4 w-4" />
+                </Link>
+              }
+            />
+          </FadeUp>
           <QuizGrid quizzes={featured} />
         </Container>
       </Section>
@@ -110,7 +147,9 @@ export default async function HomePage() {
       {/* ---------- Categories ---------- */}
       <Section className="pt-0">
         <Container>
-          <SectionHeading title="Browse by category" description="Five sports, one live arena." />
+          <FadeUp>
+            <SectionHeading title="Browse by category" description="Five categories, one live quiz tomb." />
+          </FadeUp>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {CATEGORIES.map((category) => (
               <Link

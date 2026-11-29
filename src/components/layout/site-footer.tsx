@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CATEGORIES, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 import { Container } from "./container";
-import { SportifyMark } from "./sportify-mark";
+import { QuizTombMark } from "./quiz-tomb-mark";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
@@ -10,11 +10,11 @@ export function SiteFooter() {
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-3">
-            <SportifyMark className="h-8 w-8" />
+            <QuizTombMark className="h-8 w-8" />
             <span className="font-display text-base font-semibold">{SITE_NAME}</span>
           </div>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-mist-400">
-            {SITE_TAGLINE} Zero install, zero login — one link joins every device in the room.
+            {SITE_TAGLINE} One link joins every device in the room.
           </p>
         </div>
 
@@ -72,9 +72,9 @@ export function SiteFooter() {
       </Container>
       <Container className="flex flex-wrap items-center justify-between gap-3 border-t border-mist-100/10 py-6 text-xs text-mist-400">
         <p>
-          © {year} Sportify. {SITE_TAGLINE}
+          © {year} Quiz Tomb. {SITE_TAGLINE}
         </p>
-        <p className="mono-code">ARENA · LIVE</p>
+        <p className="mono-code">TOMB · LIVE</p>
       </Container>
     </footer>
   );

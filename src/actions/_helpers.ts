@@ -1,7 +1,8 @@
 import "server-only";
 import { headers } from "next/headers";
 import type { ActionErrorCode, ActionResult } from "@/lib/types";
-import { getHostIdentity } from "@/lib/auth";
+import { getHostIdentity, type HostIdentity } from "@/lib/auth";
+import { isQuizOwnedBy, isRoomOwnedBy } from "@/lib/ownership";
 
 export class ActionFailure extends Error {
   code: ActionErrorCode;
@@ -13,11 +14,36 @@ export class ActionFailure extends Error {
 }
 
 /** Defense in depth: proxy already gates these routes, every mutation re-checks. */
-export async function requireHost(): Promise<void> {
+export async function requireHost(): Promise<HostIdentity> {
   const host = await getHostIdentity();
   if (!host) {
     throw new ActionFailure("UNAUTHORIZED", "Host session expired.");
   }
+  return host;
+}
+
+/**
+ * Resolve a quiz and assert the signed-in host owns it (H-2).
+ *
+ * Returns the quiz id, or null when there is no host session, the quiz does not
+ * exist, or `created_by` belongs to another account. Callers must treat null as
+ * "unauthorized" and never fall back to touching the row.
+ */
+export async function requireOwnedQuiz(quizId: string): Promise<string | null> {
+  const host = await requireHost();
+  const owned = await isQuizOwnedBy(quizId, host.id);
+  return owned ? quizId : null;
+}
+
+/**
+ * Resolve a room by code and assert its quiz is owned by the signed-in host
+ * (H-2). Returns the room id, or null when unauthorized / not found.
+ */
+export async function requireOwnedRoom(code: string): Promise<string | null> {
+  const host = await requireHost();
+  const owned = await isRoomOwnedBy(code, host.id);
+  if (!owned) return null;
+  return code;
 }
 
 export function ok<T>(data: T): ActionResult<T> {

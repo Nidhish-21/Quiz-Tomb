@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { isAllowedHostEmail, safeNextPath } from "@/lib/auth";
+import { safeNextPath } from "@/lib/auth";
 import { supabasePublicConfig } from "@/lib/supabase/config";
 
-/** Routes a signed-out (or disallowed-domain) visitor is sent to. */
+/** Routes a signed-out visitor is sent to. */
 function redirectToLogin(request: NextRequest, reason: string): NextResponse {
   const url = request.nextUrl.clone();
   url.pathname = "/host/login";
@@ -16,8 +16,9 @@ function redirectToLogin(request: NextRequest, reason: string): NextResponse {
  * Runs on the Node.js runtime and checks the Supabase Auth session cookie.
  *
  * The same gate protects host routes (`/host`, `/create`, `/edit/*`) and player
- * routes (`/play`, `/play/*`): every route needs a signed-in Supabase user whose
- * email domain is in ALLOWED_HOST_DOMAINS.
+ * routes (`/play`, `/play/*`): every route needs a signed-in Supabase user.
+ * Email-domain restrictions were removed — any authenticated Google account
+ * passes (public-access migration).
  */
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -53,10 +54,6 @@ export default async function proxy(request: NextRequest) {
 
   if (!user) {
     return redirectToLogin(request, "auth_required");
-  }
-
-  if (!isAllowedHostEmail(user.email)) {
-    return redirectToLogin(request, "unauthorized_domain");
   }
 
   return response;

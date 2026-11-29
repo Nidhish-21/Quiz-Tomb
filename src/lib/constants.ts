@@ -1,9 +1,9 @@
 import type { CoverTheme, SportCategory } from "./types";
 
-export const SITE_NAME = "Sportify Arena";
+export const SITE_NAME = "Quiz Tomb";
 export const SITE_DESCRIPTION =
-  "Zero-install live multiplayer quizzes. A host opens a room, shares one link, and players compete in real time on their own devices.";
-export const SITE_TAGLINE = "Built for live sport.";
+  "Live multiplayer quizzes. A host opens a room, shares one link, and players compete in real time on their own devices.";
+export const SITE_TAGLINE = "Built for live quiz nights.";
 
 export const CATEGORIES = [
   {
@@ -89,7 +89,7 @@ export const LIMITS = {
 export const ROOM_CODE_PATTERN = /^[0-9]{6}$/;
 
 /** Short-lived cookie holding where to land after the Google round-trip. */
-export const NEXT_COOKIE = "sportify_next";
+export const NEXT_COOKIE = "quiztomb_next";
 export const NEXT_COOKIE_MAX_AGE = 600; // 10 minutes
 
 export const POLLING = {
@@ -98,4 +98,4 @@ export const POLLING = {
   liveStripRevalidate: 30,
 } as const;
 
-export const invitePrefix = "Sportify Arena";
+export const invitePrefix = "Quiz Tomb";

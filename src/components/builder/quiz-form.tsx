@@ -294,7 +294,7 @@ export function QuizForm({ mode, quiz, initialQuestions }: QuizFormProps) {
                 setTitle(event.target.value);
                 setDirty(true);
               }}
-              placeholder="Sportify Kabaddi Championship"
+              placeholder="Kabaddi Championship"
               maxLength={120}
               className="mt-1.5"
             />

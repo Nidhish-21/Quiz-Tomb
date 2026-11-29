@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { SportifyMark } from "@/components/layout/sportify-mark";
+import { QuizTombMark } from "@/components/layout/quiz-tomb-mark";
 
 export default function GlobalError({
   error,
@@ -20,7 +20,7 @@ export default function GlobalError({
       <div aria-hidden className="court-lines" />
       <div className="relative max-w-lg">
         <div className="mx-auto flex justify-center">
-          <SportifyMark className="h-14 w-14" />
+          <QuizTombMark className="h-14 w-14" />
         </div>
         <p className="mono-code mt-6 text-sm tracking-[0.3em] text-coral-500/80">SOMETHING BROKE</p>
         <h1 className="font-display mt-3 text-4xl font-semibold">The stream dropped.</h1>

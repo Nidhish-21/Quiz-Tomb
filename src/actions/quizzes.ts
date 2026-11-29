@@ -18,7 +18,7 @@ import type {
   QuizInput,
   QuizVisibility,
 } from "@/lib/types";
-import { fail, mapPgError, pgErrorMessage, requireHost, withAction } from "./_helpers";
+import { fail, mapPgError, pgErrorMessage, requireHost, requireOwnedQuiz, withAction } from "./_helpers";
 
 function slugify(title: string): string {
   const base = title
@@ -65,7 +65,7 @@ export async function createQuiz(
   input: QuizInput,
 ): Promise<ActionResult<{ quizId: string; slug: string }>> {
   return withAction(async () => {
-    await requireHost();
+    const host = await requireHost();
 
     const parsed = quizInputSchema.safeParse(input);
     if (!parsed.success) {
@@ -77,7 +77,8 @@ export async function createQuiz(
     try {
       const { count } = await admin
         .from("quizzes")
-        .select("*", { count: "exact", head: true });
+        .select("*", { count: "exact", head: true })
+        .eq("created_by", host.id);
       total = count ?? 0;
     } catch (err) {
       console.error("[createQuiz] count failed:", err);
@@ -98,6 +99,8 @@ export async function createQuiz(
         description: parsed.data.description,
         category: parsed.data.category,
         cover_theme: parsed.data.coverTheme,
+        // Every quiz belongs to the host who created it (H-2).
+        created_by: host.id,
         // New quizzes always start as draft (SPEC §10.3).
         visibility: "draft",
       })
@@ -116,6 +119,11 @@ export async function updateQuiz(
 ): Promise<ActionResult<{ slug: string }>> {
   return withAction(async () => {
     await requireHost();
+    // Only the owning host may edit (H-2).
+    const ownedQuizId = await requireOwnedQuiz(quizId);
+    if (!ownedQuizId) {
+      return fail("UNAUTHORIZED", "You can only edit quizzes you created.");
+    }
 
     const parsed = quizInputSchema.safeParse(input);
     if (!parsed.success) {
@@ -174,6 +182,11 @@ export async function setQuizVisibility(
 ): Promise<ActionResult<{ visibility: QuizVisibility }>> {
   return withAction(async () => {
     await requireHost();
+    // Only the owning host may publish / unpublish (H-2).
+    const ownedQuizId = await requireOwnedQuiz(quizId);
+    if (!ownedQuizId) {
+      return fail("UNAUTHORIZED", "You can only change quizzes you created.");
+    }
 
     const admin = createAdminClient();
     if (visibility === "public") {
@@ -208,6 +221,11 @@ export async function setQuizVisibility(
 export async function deleteQuiz(quizId: string): Promise<ActionResult> {
   return withAction(async () => {
     await requireHost();
+    // Only the owning host may delete (H-2).
+    const ownedQuizId = await requireOwnedQuiz(quizId);
+    if (!ownedQuizId) {
+      return fail("UNAUTHORIZED", "You can only delete quizzes you created.");
+    }
 
     const admin = createAdminClient();
 
@@ -246,7 +264,12 @@ export async function duplicateQuiz(
   quizId: string,
 ): Promise<ActionResult<{ quizId: string }>> {
   return withAction(async () => {
-    await requireHost();
+    const host = await requireHost();
+    // Only the owning host may duplicate (H-2).
+    const ownedQuizId = await requireOwnedQuiz(quizId);
+    if (!ownedQuizId) {
+      return fail("UNAUTHORIZED", "You can only duplicate quizzes you created.");
+    }
 
     const admin = createAdminClient();
     const { data: source, error: readError } = await admin
@@ -266,6 +289,8 @@ export async function duplicateQuiz(
         description: source.description,
         category: source.category,
         cover_theme: source.cover_theme,
+        // The copy belongs to the host who duplicated it (H-2).
+        created_by: host.id,
         visibility: "draft",
       })
       .select("id")
@@ -302,6 +327,11 @@ export async function upsertQuestion(
 ): Promise<ActionResult<{ questionId: string }>> {
   return withAction(async () => {
     await requireHost();
+    // Only the owning host may edit questions (H-2).
+    const ownedQuizId = await requireOwnedQuiz(quizId);
+    if (!ownedQuizId) {
+      return fail("UNAUTHORIZED", "You can only edit quizzes you created.");
+    }
 
     const parsed = questionInputSchema.safeParse(input);
     if (!parsed.success) {
@@ -378,6 +408,12 @@ export async function deleteQuestion(questionId: string): Promise<ActionResult> 
       .maybeSingle();
     if (!question) return fail("NOT_FOUND", "We couldn't find that question.");
 
+    // Only the owning host may delete questions (H-2).
+    const ownedQuizId = await requireOwnedQuiz(question.quiz_id);
+    if (!ownedQuizId) {
+      return fail("UNAUTHORIZED", "You can only edit quizzes you created.");
+    }
+
     const { error } = await admin.from("questions").delete().eq("id", questionId);
     if (error) return fail(mapPgError(error), pgErrorMessage(error));
 
@@ -397,6 +433,11 @@ export async function reorderQuestions(
 ): Promise<ActionResult> {
   return withAction(async () => {
     await requireHost();
+    // Only the owning host may reorder (H-2).
+    const ownedQuizId = await requireOwnedQuiz(quizId);
+    if (!ownedQuizId) {
+      return fail("UNAUTHORIZED", "You can only edit quizzes you created.");
+    }
 
     const parsed = z_orderedIds(orderedIds);
     if (!parsed.ok) return fail("VALIDATION", "That order couldn't be applied.");
@@ -438,6 +479,11 @@ export async function importQuestions(
 ): Promise<ActionResult<{ imported: number }>> {
   return withAction(async () => {
     await requireHost();
+    // Only the owning host may import (H-2).
+    const ownedQuizId = await requireOwnedQuiz(quizId);
+    if (!ownedQuizId) {
+      return fail("UNAUTHORIZED", "You can only edit quizzes you created.");
+    }
 
     let raw: unknown;
     try {

@@ -2,7 +2,7 @@
 @import "../styles/animations.css";
 
 @theme inline {
-  /* Sportify Arena design tokens — SPEC §2.4 */
+  /* Quiz Tomb design tokens — SPEC §2.4 */
   --color-arena-950: #07120d;
   --color-arena-900: #0c1f17;
   --color-arena-800: #123026;

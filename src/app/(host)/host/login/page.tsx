@@ -12,10 +12,10 @@ export const metadata: Metadata = {
 /** Clear, human copy for the `?error=` codes the proxy and /auth/callback set. */
 const ERROR_MESSAGES: Record<string, string> = {
   unauthorized_domain:
-    "That Google account isn't on the approved list. Sign in with an account whose domain is approved to host or play.",
+    "That Google account couldn't be used. Try signing in with a different Google account.",
   auth_failed:
     "We couldn't complete the Google sign-in. Please try again in a moment.",
-  auth_required: "Sign in with an approved Google account to continue.",
+  auth_required: "Sign in with a Google account to continue.",
 };
 
 function asSingle(value: string | string[] | undefined): string | undefined {
@@ -32,7 +32,7 @@ export default async function HostLoginPage({
   const error = asSingle(params.error);
   const errorMessage = error ? ERROR_MESSAGES[error] : undefined;
 
-  // Already signed in as an approved host: skip the button.
+  // Already signed in: skip the button.
   const host = await getHostIdentity();
   if (host) redirect(safeNextPath(next));
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SportifyMark } from "@/components/layout/sportify-mark";
+import { QuizTombMark } from "@/components/layout/quiz-tomb-mark";
 import { getBrowserSupabaseClient } from "@/lib/supabase/browser";
 import { rememberNext } from "@/actions/auth";
 
@@ -27,9 +27,8 @@ export function LoginForm({
       await rememberNext(next ?? null);
 
       const supabase = getBrowserSupabaseClient();
-      // No `queryParams.hd` is sent: Google's hosted-domain filter would block
-      // every *.study.iitm.ac.in subdomain, so the domain check happens in
-      // /auth/callback instead.
+      // No `queryParams.hd` is sent: any Google account may host or play, so
+      // there is no hosted-domain filter to apply.
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: `${window.location.origin}/auth/callback` },
@@ -49,10 +48,10 @@ export function LoginForm({
   return (
     <div className="surface w-full max-w-sm p-6">
       <div className="flex flex-col items-center text-center">
-        <SportifyMark className="h-11 w-11" />
+        <QuizTombMark className="h-11 w-11" />
         <h1 className="font-display mt-4 text-2xl font-semibold">Host sign in</h1>
         <p className="mt-2 text-sm text-mist-400">
-          Sign in with your institute Google account to open the dashboard.
+          Sign in with your Google account to open the dashboard.
         </p>
       </div>
 
@@ -77,7 +76,7 @@ export function LoginForm({
       ) : null}
 
       <p className="mt-4 text-center text-xs text-mist-400">
-        Only approved institute domains can host a quiz.
+        Any Google account can host a quiz on Quiz Tomb.
       </p>
     </div>
   );

@@ -1,0 +1,24 @@
+- generic [active] [ref=f229e1]:
+  - link "Skip to content" [ref=f229e2] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f229e3]:
+    - banner [ref=f229e4]:
+      - generic [ref=f229e5]:
+        - link "Sportify mark Sportify Arena Host" [ref=f229e6] [cursor=pointer]:
+          - /url: /host
+          - img "Sportify mark" [ref=f229e7]
+          - generic [ref=f229e12]: Sportify Arena
+          - generic [ref=f229e13]: Host
+        - link "Exit to site" [ref=f229e15] [cursor=pointer]:
+          - /url: /
+    - main [ref=f229e16]:
+      - generic [ref=f229e18]:
+        - generic [ref=f229e19]:
+          - img "Sportify mark" [ref=f229e20]
+          - heading "Host sign in" [level=1] [ref=f229e25]
+          - paragraph [ref=f229e26]: Sign in with your institute Google account to open the dashboard.
+        - alert [ref=f229e27]:
+          - paragraph [ref=f229e30]: Sign in with an approved Google account to continue.
+        - button "Sign in with Google" [ref=f229e31]
+        - paragraph [ref=f229e38]: Only approved institute domains can host a quiz.
+  - button "Open Next.js Dev Tools" [ref=f229e44] [cursor=pointer]

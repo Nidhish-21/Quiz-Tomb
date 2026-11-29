@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Quiz Tomb mark">
+  <defs>
+    <linearGradient id="quiz-tomb-mark-gradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b6f36a" />
+      <stop offset="100%" stop-color="#ff8a3d" />
+    </linearGradient>
+  </defs>
+  <path d="M12 44V19a12 12 0 0 1 24 0v25h-6V19a6 6 0 0 0-12 0v25h-6Z" fill="#0c1f17" stroke="url(#quiz-tomb-mark-gradient)" stroke-width="2.5" stroke-linejoin="round" />
+  <circle cx="24" cy="22" r="7" fill="none" stroke="url(#quiz-tomb-mark-gradient)" stroke-width="2.5" />
+  <path d="M29.2 27.2 33 31" stroke="url(#quiz-tomb-mark-gradient)" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M33 27.5 36.5 31 33 34.5 29.5 31Z" fill="#b6f36a" />
+</svg>

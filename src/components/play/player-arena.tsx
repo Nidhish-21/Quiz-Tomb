@@ -13,7 +13,14 @@ import { joinRoom, getSnapshot } from "@/actions/play";
 import { submitAnswer } from "@/actions/answers";
 import { POLLING } from "@/lib/constants";
 import { cn, formatScore, ordinal } from "@/lib/utils";
-import type { LeaderboardEntry, RealtimeEvent, RoomPublicInfo, RoomSnapshot, SubmitAnswerResult } from "@/lib/types";
+import type {
+  LeaderboardEntry,
+  PresenceMeta,
+  RealtimeEvent,
+  RoomPublicInfo,
+  RoomSnapshot,
+  SubmitAnswerResult,
+} from "@/lib/types";
 import { JoinForm } from "./join-form";
 import { PlayerLobby } from "./player-lobby";
 import { QuestionCard } from "./question-card";
@@ -46,6 +53,10 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
   const [chosen, setChosen] = useState<{ questionId: string; index: OptionIndex } | null>(null);
   const [feedback, setFeedback] = useState<SubmitAnswerResult | null>(null);
   const [closedReason, setClosedReason] = useState<"expired" | "closed_by_host" | null>(null);
+  const [players, setPlayers] = useState<PresenceMeta[]>([]);
+  // Floating "+points" popup: { id } re-keys the animation on every award.
+  const [pointsPopup, setPointsPopup] = useState<{ id: number; points: number } | null>(null);
+  const popupIdRef = useRef(0);
   const bootedRef = useRef(false);
   // A stable presence join timestamp for this client (no render-time ref access).
   const [joinedAt] = useState(() => new Date().toISOString());
@@ -133,7 +144,13 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
     [fetchSnapshot],
   );
 
-  const { connected, resubscribed } = useRoomChannel({ code, role: "player", presence, onEvent });
+  const { connected, resubscribed } = useRoomChannel({
+    code,
+    role: "player",
+    presence,
+    onEvent,
+    onPresence: setPlayers,
+  });
 
   // Resync right after (re)subscribe, and when reconnect counter grows.
   useEffect(() => {
@@ -181,6 +198,11 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
       });
       if (result.ok) {
         setFeedback(result.data);
+        // Floating "+points" celebration for a scoring answer.
+        if (result.data.pointsAwarded > 0) {
+          popupIdRef.current += 1;
+          setPointsPopup({ id: popupIdRef.current, points: result.data.pointsAwarded });
+        }
         await fetchSnapshot();
         return;
       }
@@ -239,63 +261,106 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
           quizTitle={snapshot?.quiz.title ?? info.quizTitle}
           category={snapshot?.quiz.category ?? info.category}
           displayName={session?.displayName ?? ""}
-          participantCount={snapshot?.room.participantCount ?? info.participantCount}
+          participantCount={snapshot!.room.participantCount ?? info.participantCount}
           connected={connected}
+          players={players}
         />
       );
     }
 
     if (status === "question" && question) {
       return (
-        <QuestionCard
-          questionNumber={snapshot!.room.currentQuestionIndex + 1}
-          totalQuestions={snapshot!.room.totalQuestions}
-          prompt={question.prompt}
-          imageUrl={question.imageUrl}
-          options={question.options}
-          timerSeconds={question.timerSeconds}
-          pointsMultiplier={question.pointsMultiplier}
-          correctIndex={question.correctIndex}
-          explanation={question.explanation}
-          breakdown={question.breakdown}
-          revealed={false}
-          chosenIndex={chosen?.index ?? null}
-          timeUp={timeUp}
-          submitting={false}
-          feedback={feedback}
-          onSelect={(index) => void onSelect(index)}
-          timer={<CountdownBar remainingMs={remainingMs} totalMs={question.timerSeconds * 1000} />}
-        />
+        <div className="relative w-full max-w-lg">
+          {/* Smooth slide between questions */}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={question.id}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, x: 28 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, x: -28 }}
+              transition={{ duration: reduced ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <QuestionCard
+                questionNumber={snapshot!.room.currentQuestionIndex + 1}
+                totalQuestions={snapshot!.room.totalQuestions}
+                prompt={question.prompt}
+                imageUrl={question.imageUrl}
+                options={question.options}
+                timerSeconds={question.timerSeconds}
+                pointsMultiplier={question.pointsMultiplier}
+                correctIndex={question.correctIndex}
+                explanation={question.explanation}
+                breakdown={question.breakdown}
+                revealed={false}
+                chosenIndex={chosen?.index ?? null}
+                timeUp={timeUp}
+                submitting={false}
+                feedback={feedback}
+                onSelect={(index) => void onSelect(index)}
+                timer={<CountdownBar remainingMs={remainingMs} totalMs={question.timerSeconds * 1000} />}
+              />
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Floating "+points" popup */}
+          <div className="pointer-events-none absolute -top-2 left-1/2 h-0 w-0">
+            <AnimatePresence>
+              {pointsPopup ? (
+                <motion.span
+                  key={pointsPopup.id}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.85 }}
+                  animate={reduced ? { opacity: 1 } : { opacity: 1, y: -34, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -56, scale: 0.95 }}
+                  transition={{ duration: reduced ? 0.15 : 0.95, ease: [0.16, 1, 0.3, 1] }}
+                  onAnimationComplete={() => setPointsPopup(null)}
+                  className="mono-code absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-lg font-bold text-lime-400 drop-shadow-[0_2px_10px_rgba(182,243,106,0.45)]"
+                >
+                  +{formatScore(pointsPopup.points)}
+                </motion.span>
+              ) : null}
+            </AnimatePresence>
+          </div>
+        </div>
       );
     }
 
     if ((status === "reveal" || status === "leaderboard") && question) {
       return (
         <div className="w-full max-w-lg">
-          <QuestionCard
-            questionNumber={snapshot!.room.currentQuestionIndex + 1}
-            totalQuestions={snapshot!.room.totalQuestions}
-            prompt={question.prompt}
-            imageUrl={question.imageUrl}
-            options={question.options}
-            timerSeconds={question.timerSeconds}
-            pointsMultiplier={question.pointsMultiplier}
-            correctIndex={question.correctIndex}
-            explanation={question.explanation}
-            breakdown={question.breakdown}
-            revealed
-            chosenIndex={chosen?.index ?? null}
-            timeUp={false}
-            submitting={false}
-            feedback={feedback}
-            onSelect={() => undefined}
-            timer={
-              <p className="mono-code text-xs tracking-[0.28em] text-lime-400/80">
-                {status === "leaderboard" ? "LEADERBOARD" : "REVEAL"} ·{" "}
-                {snapshot!.room.currentQuestionIndex + 1}/{snapshot!.room.totalQuestions}
-              </p>
-            }
-          />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={question.id}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, x: 28 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, x: -28 }}
+              transition={{ duration: reduced ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <QuestionCard
+                questionNumber={snapshot!.room.currentQuestionIndex + 1}
+                totalQuestions={snapshot!.room.totalQuestions}
+                prompt={question.prompt}
+                imageUrl={question.imageUrl}
+                options={question.options}
+                timerSeconds={question.timerSeconds}
+                pointsMultiplier={question.pointsMultiplier}
+                correctIndex={question.correctIndex}
+                explanation={question.explanation}
+                breakdown={question.breakdown}
+                revealed
+                chosenIndex={chosen?.index ?? null}
+                timeUp={false}
+                submitting={false}
+                feedback={feedback}
+                onSelect={() => undefined}
+                timer={
+                  <p className="mono-code text-xs tracking-[0.28em] text-lime-400/80">
+                    {status === "leaderboard" ? "LEADERBOARD" : "REVEAL"} ·{" "}
+                    {snapshot!.room.currentQuestionIndex + 1}/{snapshot!.room.totalQuestions}
+                  </p>
+                }
+              />
+            </motion.div>
+          </AnimatePresence>
           <PlayerScoreBar
             score={me?.score ?? 0}
             rank={me?.rank ?? 0}
@@ -367,26 +432,47 @@ function LeaderboardList({
   leaderboard: LeaderboardEntry[];
   meName: string | null;
 }) {
+  const reduced = useReducedMotion();
   if (leaderboard.length === 0) return null;
+
+  const topScore = Math.max(1, ...leaderboard.map((entry) => entry.score));
+
   return (
     <div className="surface mt-4 rounded-card p-4">
       <h3 className="text-xs tracking-[0.18em] text-mist-400 uppercase">Top players</h3>
       <ol className="mt-3 space-y-1.5">
-        {leaderboard.map((entry) => (
-          <li
-            key={entry.rank}
-            className={cn(
-              "flex items-center justify-between rounded-xl px-3 py-2 text-sm",
-              meName && entry.name === meName ? "bg-lime-400/10 text-lime-400" : "text-mist-400",
-            )}
-          >
-            <span className="flex items-center gap-2.5">
-              <span className="mono-code w-5 text-right font-semibold">{entry.rank}</span>
-              <span className="text-mist-100">{entry.name}</span>
-            </span>
-            <span className="font-semibold text-mist-100">{formatScore(entry.score)}</span>
-          </li>
-        ))}
+        {leaderboard.map((entry) => {
+          const isMe = meName !== null && entry.name === meName;
+          return (
+            <motion.li
+              key={entry.name}
+              layout={!reduced}
+              transition={
+                reduced
+                  ? { duration: 0.001 }
+                  : { type: "spring", stiffness: 380, damping: 30 }
+              }
+              className={cn(
+                "relative flex items-center justify-between overflow-hidden rounded-xl px-3 py-2 text-sm",
+                isMe ? "bg-lime-400/10 text-lime-400" : "text-mist-400",
+              )}
+            >
+              {/* Rank bar: width animates as scores move. */}
+              <motion.span
+                aria-hidden
+                className={cn("absolute inset-y-0 left-0 rounded-xl", isMe ? "bg-lime-400/15" : "bg-mist-100/5")}
+                initial={false}
+                animate={{ width: `${(entry.score / topScore) * 100}%` }}
+                transition={reduced ? { duration: 0.001 } : { duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              />
+              <span className="relative flex items-center gap-2.5">
+                <span className="mono-code w-5 text-right font-semibold">{entry.rank}</span>
+                <span className="text-mist-100">{entry.name}</span>
+              </span>
+              <span className="relative font-semibold text-mist-100">{formatScore(entry.score)}</span>
+            </motion.li>
+          );
+        })}
       </ol>
     </div>
   );

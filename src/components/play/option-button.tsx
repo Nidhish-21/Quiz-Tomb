@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, X } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export type OptionState = "idle" | "chosen" | "correct" | "wrong" | "dim" | "disabled";
@@ -15,7 +16,7 @@ export interface OptionButtonProps {
 
 const STATE_CLASSES: Record<OptionState, string> = {
   idle:
-    "border-mist-100/15 bg-arena-900/70 text-mist-100 hover:border-lime-400/60 hover:bg-arena-800/70 active:scale-[0.98]",
+    "border-mist-100/15 bg-arena-900/70 text-mist-100 hover:border-lime-400/60 hover:bg-arena-800/70",
   chosen: "border-saffron-500 bg-saffron-500/20 text-mist-100",
   correct: "border-lime-400 bg-lime-400/20 text-mist-100",
   wrong: "border-coral-500 bg-coral-500/20 text-mist-100",
@@ -23,6 +24,10 @@ const STATE_CLASSES: Record<OptionState, string> = {
   disabled: "border-mist-100/10 bg-arena-900/40 text-mist-400/50",
 };
 
+/**
+ * Answer option as a tactile spring card: a quick press-down on tap (and a
+ * gentle lift on hover for pointers). Reduced motion keeps it perfectly still.
+ */
 export function OptionButton({
   letter,
   text,
@@ -30,19 +35,25 @@ export function OptionButton({
   disabled = false,
   onClick,
 }: OptionButtonProps) {
+  const reduced = useReducedMotion();
   const selected = state === "chosen" || state === "correct" || state === "wrong";
+  const locked = disabled || state === "disabled";
+
   return (
-    <button
+    <motion.button
       type="button"
       role="radio"
       aria-checked={selected}
-      disabled={disabled || state === "disabled"}
+      disabled={locked}
       onClick={onClick}
+      whileTap={reduced || locked ? undefined : { scale: 0.965 }}
+      whileHover={reduced || locked ? undefined : { scale: 1.015 }}
+      transition={{ type: "spring", stiffness: 480, damping: 24, mass: 0.5 }}
       className={cn(
         "relative flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left",
-        "transition-all duration-150",
+        "transition-colors duration-150",
         STATE_CLASSES[state],
-        disabled || state === "disabled" ? "cursor-not-allowed" : "cursor-pointer",
+        locked ? "cursor-not-allowed" : "cursor-pointer",
         state === "wrong" && "animate-shake",
       )}
     >
@@ -59,6 +70,6 @@ export function OptionButton({
         {state === "correct" ? <Check className="h-4 w-4" /> : state === "wrong" ? <X className="h-4 w-4" /> : letter}
       </span>
       <span className="text-base leading-snug">{text}</span>
-    </button>
+    </motion.button>
   );
 }

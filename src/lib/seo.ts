@@ -4,7 +4,7 @@ import type { Quiz } from "./types";
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export const SITE_URL = siteUrl;
-export const SITE_NAME_SEO = "Sportify Arena";
+export const SITE_NAME_SEO = "Quiz Tomb";
 export const SITE_LANGUAGE = "en-IN";
 
 export function absoluteUrl(path = "/"): string {
@@ -24,7 +24,7 @@ export function quizMetadata(quiz: Quiz): Metadata {
 
   return {
     title: quiz.title,
-    description: quiz.description || "A live multiplayer sports quiz on Sportify Arena.",
+    description: quiz.description || "A live multiplayer sports quiz on Quiz Tomb.",
     alternates: { canonical: url },
     robots: indexable
       ? { index: true, follow: true }
@@ -32,7 +32,7 @@ export function quizMetadata(quiz: Quiz): Metadata {
     openGraph: {
       type: "website",
       url,
-      title: `${quiz.title} · Sportify Arena`,
+      title: `${quiz.title} · Quiz Tomb`,
       description: quiz.description || "A live multiplayer sports quiz.",
       siteName: SITE_NAME_SEO,
       images: [
@@ -74,7 +74,7 @@ export function quizJsonLd(
         about: { "@type": "Thing", name: categoryName(quiz.category) },
         publisher: {
           "@type": "Organization",
-          name: "Sportify",
+          name: "Quiz Tomb",
           url: siteUrl,
         },
       },
@@ -102,9 +102,9 @@ export function homeJsonLd(): Record<string, unknown> {
       },
       {
         "@type": "Organization",
-        name: "Sportify",
+        name: "Quiz Tomb",
         url: siteUrl,
-        logo: `${siteUrl}/sportify-mark.svg`,
+        logo: `${siteUrl}/quiz-tomb-mark.svg`,
       },
     ],
   };

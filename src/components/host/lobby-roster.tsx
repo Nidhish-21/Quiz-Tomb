@@ -40,11 +40,15 @@ export function LobbyRoster({ players, trueCount }: LobbyRosterProps) {
             {shown.map((player) => (
               <motion.li
                 key={player.participantId ?? player.joinedAt}
-                layout
-                initial={reduced ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduced ? undefined : { opacity: 0 }}
-                transition={{ duration: reduced ? 0 : 0.18 }}
+                layout={!reduced}
+                initial={reduced ? false : { opacity: 0, y: 10, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                transition={
+                  reduced
+                    ? { duration: 0.001 }
+                    : { type: "spring", stiffness: 420, damping: 26 }
+                }
                 className="flex items-center gap-3 rounded-xl border border-mist-100/10 bg-arena-950/40 px-3 py-2"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lime-400/15 text-xs font-semibold text-lime-400">

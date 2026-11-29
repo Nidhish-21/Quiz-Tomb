@@ -1,4 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getHostIdentity } from "@/lib/auth";
+import { isRoomOwnedBy } from "@/lib/ownership";
 import { getHostRoomData } from "@/lib/queries/rooms";
 import { HostRoom } from "./host-room";
 
@@ -9,9 +11,17 @@ export default async function HostRoomPage({
 }: {
   params: Promise<{ roomCode: string }>;
 }) {
+  // Server-side identity re-check (M-3): the proxy is the first gate, this page
+  // must never depend on it alone.
+  const host = await getHostIdentity();
+  if (!host) redirect("/host/login?error=auth_required");
+
   const { roomCode } = await params;
   const data = await getHostRoomData(roomCode);
   if (!data) notFound();
+
+  // Ownership gate (H-2): a host never opens a room for someone else's quiz.
+  if (!(await isRoomOwnedBy(roomCode, host.id))) notFound();
 
   return (
     <HostRoom

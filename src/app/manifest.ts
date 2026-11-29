@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Sportify Arena",
-    short_name: "Arena",
+    name: "Quiz Tomb",
+    short_name: "QuizTomb",
     description: "Live multiplayer sports quizzes.",
     start_url: "/",
     display: "standalone",

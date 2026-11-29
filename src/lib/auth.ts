@@ -3,43 +3,6 @@ import type { User } from "@supabase/supabase-js";
 import { LIMITS } from "./constants";
 import { createServerSupabaseClient } from "./supabase/server";
 
-/**
- * Comma-separated list of host email domains, from `ALLOWED_HOST_DOMAINS`.
- *
- * - `study.iitm.ac.in`   → matches that exact domain only
- * - `.study.iitm.ac.in`  → matches that domain and every subdomain
- *                          (`study.iitm.ac.in`, `ds.study.iitm.ac.in`, …)
- */
-export function allowedHostDomains(): string[] {
-  return (process.env.ALLOWED_HOST_DOMAINS ?? "")
-    .split(",")
-    .map((entry) => entry.trim().toLowerCase())
-    .filter((entry) => entry.length > 0);
-}
-
-/**
- * True when the email's domain is an approved host domain.
- *
- * `undefined` / `null` / non-emails are never allowed.
- */
-export function isAllowedHostEmail(email?: string | null): boolean {
-  if (!email) return false;
-  const normalized = email.trim().toLowerCase();
-  const at = normalized.lastIndexOf("@");
-  if (at < 1) return false;
-
-  const domain = normalized.slice(at + 1);
-  if (!domain) return false;
-
-  return allowedHostDomains().some((entry) => {
-    if (entry.startsWith(".")) {
-      const suffix = entry.slice(1);
-      return domain === suffix || domain.endsWith(entry);
-    }
-    return domain === entry;
-  });
-}
-
 export interface HostIdentity {
   id: string;
   email: string | null;
@@ -48,11 +11,13 @@ export interface HostIdentity {
 }
 
 /**
- * The signed-in Supabase user, or null when there is no session, the session
- * is stale, or the email belongs to a domain outside ALLOWED_HOST_DOMAINS.
+ * The signed-in Supabase user, or null when there is no session or the session
+ * is stale.
  *
  * The same check gates hosts (`/host`, `/create`, `/edit/*`) and players
- * (`/play`, `/play/*`): an approved-domain Google account is the only way in.
+ * (`/play`, `/play/*`): any authenticated Google account is the only way in.
+ * Email-domain restrictions were removed — the Google account itself is the
+ * credential (audit fix: public-access migration).
  *
  * Defense in depth: the proxy redirects first, every mutation re-checks.
  */
@@ -61,7 +26,6 @@ export async function getApprovedUser(): Promise<HostIdentity | null> {
     const supabase = await createServerSupabaseClient();
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) return null;
-    if (!isAllowedHostEmail(data.user.email)) return null;
     return {
       id: data.user.id,
       email: data.user.email ?? null,
@@ -77,12 +41,19 @@ export async function getHostIdentity(): Promise<HostIdentity | null> {
   return getApprovedUser();
 }
 
-/** Only allow in-site absolute paths; blocks open redirects like "//evil.com". */
+/**
+ * Only allow in-site absolute paths; blocks open redirects like `//evil.com`
+ * and backslash-smuggled `/\evil.com`.
+ *
+ * Backslashes are normalized to forward slashes first, because some redirect
+ * surfaces treat `/\evil.com` as protocol-relative (audit L-1).
+ */
 export function safeNextPath(next: string | null | undefined): string {
   if (!next) return "/host";
-  if (!next.startsWith("/")) return "/host";
-  if (next.startsWith("//")) return "/host";
-  return next;
+  const path = next.replace(/\\/g, "/");
+  if (!path.startsWith("/")) return "/host";
+  if (path.startsWith("//")) return "/host";
+  return path;
 }
 
 /** Characters a display name may keep (mirrors `displayNameSchema`). */

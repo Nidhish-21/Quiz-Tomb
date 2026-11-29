@@ -5,7 +5,7 @@ import type { CoverTheme } from "@/lib/types";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Sportify Arena quiz";
+export const alt = "Quiz Tomb quiz";
 
 const GRADIENTS: Record<CoverTheme, string> = {
   court_green: "linear-gradient(135deg, #0c1f17 0%, #17482f 52%, #3f8a4f 100%)",
@@ -21,12 +21,12 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const quiz = await getQuizBySlugIncludingUnlisted(slug);
 
   const title = quiz?.title ?? "Live quiz";
-  const category = quiz ? CATEGORY_LABELS[quiz.category] : "Sportify Arena";
+  const category = quiz ? CATEGORY_LABELS[quiz.category] : "Quiz Tomb";
   const gradient = quiz ? GRADIENTS[quiz.coverTheme] : GRADIENTS.court_green;
   const subtitle =
     quiz && quiz.description
       ? quiz.description.slice(0, 140)
-      : "Zero-install live multiplayer quizzes on Sportify Arena.";
+      : "Live multiplayer quizzes on Quiz Tomb.";
 
   return new ImageResponse(
     (
@@ -48,7 +48,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             style={{
               width: 44,
               height: 44,
-              borderRadius: 12,
+              borderRadius: 22,
               background: "#0c1f17",
               border: "3px solid #b6f36a",
               display: "flex",
@@ -56,7 +56,14 @@ export default async function Image({ params }: { params: Promise<{ slug: string
               justifyContent: "center",
             }}
           >
-            <div style={{ width: 14, height: 14, borderRadius: 999, background: "#b6f36a" }} />
+            <div
+              style={{
+                width: 15,
+                height: 15,
+                borderRadius: 999,
+                border: "3px solid #b6f36a",
+              }}
+            />
           </div>
           <div style={{ fontSize: 26, fontWeight: 700 }}>{category}</div>
         </div>
@@ -71,7 +78,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         <div style={{ display: "flex", gap: 14, fontSize: 24, color: "rgba(255,255,255,0.8)" }}>
           <span>{quiz?.questionCount ?? 0} questions</span>
           <span>·</span>
-          <span>Sportify Arena</span>
+          <span>Quiz Tomb</span>
         </div>
       </div>
     ),

@@ -1,6 +1,6 @@
 "use server";
 
-import { createPublicClient } from "@/lib/supabase/admin";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { submitAnswerSchema } from "@/lib/validation";
 import { fail, mapPgError, pgErrorMessage, withAction } from "./_helpers";
 import type { ActionResult, SubmitAnswerResult } from "@/lib/types";
@@ -21,7 +21,10 @@ export async function submitAnswer(input: {
       return fail<SubmitAnswerResult>("VALIDATION", "That answer couldn't be sent.");
     }
 
-    const supabase = createPublicClient();
+    // `submit_answer` is revoked from anon (M-1): the RPC runs as
+    // `authenticated` on the cookie-based client, and the function binds the
+    // session token to the signed-in user.
+    const supabase = await createServerSupabaseClient();
     const { data, error } = await supabase.rpc("submit_answer", {
       p_code: parsed.data.code,
       p_session_token: parsed.data.sessionToken,

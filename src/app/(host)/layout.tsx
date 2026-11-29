@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { SITE_NAME } from "@/lib/constants";
-import { SportifyMark } from "@/components/layout/sportify-mark";
+import { QuizTombMark } from "@/components/layout/quiz-tomb-mark";
 import { SignOutButton } from "@/components/host/sign-out-button";
 
 export const metadata: Metadata = {
@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 /** Host shell. Never indexable (SPEC §12.1). */
 export default function HostLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative flex min-h-dvh flex-col">
+    <div className="relative flex min-h-dvh flex-col overflow-x-hidden">
       <header className="border-b border-mist-100/10 bg-arena-950/70 backdrop-blur-xl">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/host" className="flex items-center gap-2.5">
-            <SportifyMark className="h-8 w-8" />
+            <QuizTombMark className="h-8 w-8" />
             <span className="font-display text-base font-semibold">{SITE_NAME}</span>
             <span className="rounded-full border border-mist-100/20 px-2 py-0.5 text-[0.65rem] tracking-[0.18em] text-mist-400 uppercase">
               Host
@@ -30,7 +30,7 @@ export default function HostLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 min-w-0">{children}</main>
     </div>
   );
 }

@@ -1,7 +1,14 @@
+import { redirect } from "next/navigation";
+import { getHostIdentity } from "@/lib/auth";
 import { QuizForm } from "@/components/builder/quiz-form";
 
 export const dynamic = "force-dynamic";
 
-export default function CreateQuizPage() {
+export default async function CreateQuizPage() {
+  // Server-side identity re-check (M-3): the proxy is the first gate, this page
+  // must never depend on it alone.
+  const host = await getHostIdentity();
+  if (!host) redirect("/host/login?error=auth_required");
+
   return <QuizForm mode="create" />;
 }

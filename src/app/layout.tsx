@@ -23,33 +23,33 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Sportify Arena — Live multiplayer sport quizzes",
-    template: "%s · Sportify Arena",
+    default: "Quiz Tomb — Live multiplayer quiz nights",
+    template: "%s · Quiz Tomb",
   },
   description:
-    "Zero-install live multiplayer quizzes. A host opens a room, shares one link, and players compete in real time on their own devices.",
-  applicationName: "Sportify Arena",
+    "Live multiplayer quizzes. A host opens a room, shares one link, and players compete in real time on their own devices.",
+  applicationName: "Quiz Tomb",
   keywords: [
     "live quiz",
     "kabaddi quiz",
     "sports trivia",
     "multiplayer quiz",
     "quiz night",
-    "Sportify Arena",
+    "Quiz Tomb",
   ],
   openGraph: {
     type: "website",
-    siteName: "Sportify Arena",
+    siteName: "Quiz Tomb",
     url: siteUrl,
-    title: "Sportify Arena",
+    title: "Quiz Tomb",
     description:
-      "Zero-install live multiplayer quizzes. One link, every device, a live leaderboard.",
+      "Live multiplayer quizzes. One link, every device, a live leaderboard.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sportify Arena",
+    title: "Quiz Tomb",
     description:
-      "Zero-install live multiplayer quizzes. One link, every device, a live leaderboard.",
+      "Live multiplayer quizzes. One link, every device, a live leaderboard.",
   },
   alternates: { canonical: "/" },
 };

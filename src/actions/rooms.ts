@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { broadcastRoomEvent } from "@/lib/supabase/realtime";
 import { getRoomSnapshotData, getHostRoomData } from "@/lib/queries/rooms";
 import { transitionSchema } from "@/lib/validation";
-import { RateLimiter, clientIp, fail, mapPgError, pgErrorMessage, requireHost, withAction } from "./_helpers";
+import { RateLimiter, clientIp, fail, mapPgError, pgErrorMessage, requireHost, requireOwnedQuiz, requireOwnedRoom, withAction } from "./_helpers";
 import type {
   ActionResult,
   AnswerBreakdown,
@@ -113,6 +113,13 @@ async function transition(
     return fail("VALIDATION", "That room code doesn't look right.");
   }
 
+  // The room's quiz must belong to the signed-in host (H-2). Without this, any
+  // approved user could start / advance / reveal / close any room code.
+  const ownedRoomId = await requireOwnedRoom(parsed.data.code);
+  if (!ownedRoomId) {
+    return fail<RoomSnapshot>("UNAUTHORIZED", "You can only run rooms for quizzes you created.");
+  }
+
   const admin = createAdminClient();
   const { error } = await admin.rpc("advance_room", {
     p_code: parsed.data.code,
@@ -143,6 +150,12 @@ export async function createRoom(
 ): Promise<ActionResult<{ code: string }>> {
   return withAction(async () => {
     await requireHost();
+    // Only the owning host may open a room for this quiz (H-2).
+    const ownedQuizId = await requireOwnedQuiz(quizId);
+    if (!ownedQuizId) {
+      return fail("UNAUTHORIZED", "You can only open rooms for quizzes you created.");
+    }
+
     const ip = await clientIp();
     if (!createRoomLimiter.allow(ip)) {
       return fail("RATE_LIMITED", "Too many rooms created. Try again shortly.");
@@ -198,6 +211,13 @@ export async function createRoomForSlug(
       .maybeSingle();
     if (error) return fail(mapPgError(error), pgErrorMessage(error));
     if (!data) return fail("NOT_FOUND", "We couldn't find that quiz.");
+
+    // Only the owning host may open a room for this quiz (H-2).
+    const ownedQuizId = await requireOwnedQuiz(data.id);
+    if (!ownedQuizId) {
+      return fail("UNAUTHORIZED", "You can only open rooms for quizzes you created.");
+    }
+
     if (data.visibility === "draft") {
       return fail("QUIZ_EMPTY", "Publish the quiz before opening a room.");
     }
@@ -270,6 +290,11 @@ export async function finishQuiz(
 export async function closeRoom(code: string): Promise<ActionResult> {
   return withAction(async () => {
     await requireHost();
+    // Only the owning host may close the room (H-2).
+    const ownedRoomId = await requireOwnedRoom(code);
+    if (!ownedRoomId) {
+      return fail("UNAUTHORIZED", "You can only close rooms for quizzes you created.");
+    }
 
     const admin = createAdminClient();
     await broadcastRoomEvent(code, "ROOM_CLOSED", { reason: "closed_by_host" });
@@ -293,6 +318,11 @@ export async function getHostRoom(
 ): Promise<ActionResult<{ snapshot: RoomSnapshot; quiz: Quiz; questions: Question[] }>> {
   return withAction(async () => {
     await requireHost();
+    // Only the owning host may read the host view of a room (H-2).
+    const ownedRoomId = await requireOwnedRoom(code);
+    if (!ownedRoomId) {
+      return fail("ROOM_NOT_FOUND", "We couldn't find that room.");
+    }
     const data = await getHostRoomData(code);
     if (!data) return fail("ROOM_NOT_FOUND", "We couldn't find that room.");
     return { ok: true, data };
@@ -306,6 +336,11 @@ export async function getAnswerBreakdown(
 ): Promise<ActionResult<AnswerBreakdown>> {
   return withAction(async () => {
     await requireHost();
+    // Only the owning host may read live answer tallies (H-2).
+    const ownedRoomId = await requireOwnedRoom(code);
+    if (!ownedRoomId) {
+      return fail("ROOM_NOT_FOUND", "This room has closed.");
+    }
 
     const admin = createAdminClient();
     const roomResult = await admin
@@ -364,6 +399,11 @@ export async function refreshHostSnapshot(
 ): Promise<ActionResult<RoomSnapshot>> {
   return withAction(async () => {
     await requireHost();
+    // Only the owning host may refresh this room (H-2).
+    const ownedRoomId = await requireOwnedRoom(code);
+    if (!ownedRoomId) {
+      return fail("ROOM_NOT_FOUND", "This room has closed.");
+    }
     const snapshot = await getRoomSnapshotData(code, null);
     if (!snapshot) return fail("ROOM_NOT_FOUND", "This room has closed.");
     return { ok: true, data: snapshot };

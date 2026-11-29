@@ -14,7 +14,7 @@ export default async function PlayRoomPage({
   const { roomCode } = await params;
 
   // Guard first: a shared /play/123456 link lands on the sign-in screen and
-  // comes straight back here once the Google account is approved.
+  // comes straight back here once the Google sign-in completes.
   const user = await getApprovedUser();
   if (!user) {
     redirect(

@@ -6,7 +6,7 @@ export function GET() {
   return NextResponse.json(
     {
       ok: true,
-      service: "sportify-arena",
+      service: "quiz-tomb",
       time: new Date().toISOString(),
     },
     { headers: { "Cache-Control": "no-store" } },

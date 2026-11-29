@@ -1,0 +1,152 @@
+- generic [ref=f237e1]:
+  - link "Skip to content" [ref=f237e2] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f237e3]:
+    - banner [ref=f237e4]:
+      - generic [ref=f237e5]:
+        - link "Sportify mark Sportify Arena" [ref=f237e6] [cursor=pointer]:
+          - /url: /
+          - img "Sportify mark" [ref=f237e7]
+          - generic [ref=f237e12]: Sportify Arena
+        - navigation "Primary" [ref=f237e13]:
+          - link "Home" [ref=f237e14] [cursor=pointer]:
+            - /url: /
+          - link "Quizzes" [ref=f237e15] [cursor=pointer]:
+            - /url: /quizzes
+          - link "Play" [ref=f237e16] [cursor=pointer]:
+            - /url: /play
+          - link "Join a room" [ref=f237e17] [cursor=pointer]:
+            - /url: /play
+          - link "Host Sign In" [ref=f237e23] [cursor=pointer]:
+            - /url: /host/login
+    - main [ref=f237e27]:
+      - generic [ref=f237e29]:
+        - generic [ref=f237e30]: Live · zero install · zero login
+        - heading "The arena is live." [level=1] [ref=f237e37]
+        - paragraph [ref=f237e38]: Sportify Arena runs a real-time quiz in your meeting. A host opens a room, shares one link, and every phone in the room competes on a live leaderboard.
+        - generic [ref=f237e39]:
+          - link "Browse quizzes" [ref=f237e40] [cursor=pointer]:
+            - /url: /quizzes
+          - link "Host a quiz" [ref=f237e43] [cursor=pointer]:
+            - /url: /host/login
+      - generic [ref=f237e48]:
+        - generic [ref=f237e49]:
+          - generic [ref=f237e50]:
+            - heading "Featured quizzes" [level=2] [ref=f237e51]
+            - paragraph [ref=f237e52]: Pick a category and open a room. The Kabaddi Championship is ready for your next session.
+          - link "See all quizzes" [ref=f237e53] [cursor=pointer]:
+            - /url: /quizzes
+        - link "Kabaddi 1 Q Kabaddi Quiz aao quiz lete hain 2 min 1 questions" [ref=f237e57] [cursor=pointer]:
+          - /url: /quizzes/kabaddi-quiz
+          - generic [ref=f237e58]:
+            - generic [ref=f237e60]: Kabaddi
+            - paragraph [ref=f237e62]: 1 Q
+          - generic [ref=f237e63]:
+            - heading "Kabaddi Quiz" [level=3] [ref=f237e64]
+            - paragraph [ref=f237e65]: aao quiz lete hain
+            - generic [ref=f237e66]:
+              - generic [ref=f237e67]: 2 min
+              - generic [ref=f237e71]: 1 questions
+      - generic [ref=f237e79]:
+        - generic [ref=f237e81]:
+          - heading "Browse by category" [level=2] [ref=f237e82]
+          - paragraph [ref=f237e83]: Five sports, one live arena.
+        - generic [ref=f237e84]:
+          - link [ref=f237e85] [cursor=pointer]:
+            - /url: /quizzes?category=kabaddi
+            - generic [ref=f237e86]:
+              - heading "Kabaddi" [level=3] [ref=f237e87]
+              - generic [ref=f237e88]: "1"
+            - paragraph [ref=f237e94]: Raid rules, Pro Kabaddi leagues and the Indian stars who took the sport to the world.
+            - generic [ref=f237e95]: Browse
+          - link [ref=f237e98] [cursor=pointer]:
+            - /url: /quizzes?category=cricket
+            - generic [ref=f237e99]:
+              - heading "Cricket" [level=3] [ref=f237e100]
+              - generic [ref=f237e101]: "0"
+            - paragraph [ref=f237e107]: Records, rivalries and every format from Test to T10.
+            - generic [ref=f237e108]: Browse
+          - link [ref=f237e111] [cursor=pointer]:
+            - /url: /quizzes?category=football
+            - generic [ref=f237e112]:
+              - heading "Football" [level=3] [ref=f237e113]
+              - generic [ref=f237e114]: "0"
+            - paragraph [ref=f237e120]: Leagues, legends and the goals that changed everything.
+            - generic [ref=f237e121]: Browse
+          - link [ref=f237e124] [cursor=pointer]:
+            - /url: /quizzes?category=athletics
+            - generic [ref=f237e125]:
+              - heading "Athletics" [level=3] [ref=f237e126]
+              - generic [ref=f237e127]: "0"
+            - paragraph [ref=f237e133]: Track, field and the moments that stopped the clock.
+            - generic [ref=f237e134]: Browse
+          - link [ref=f237e137] [cursor=pointer]:
+            - /url: /quizzes?category=fun_trivia
+            - generic [ref=f237e138]:
+              - heading "Fun Trivia" [level=3] [ref=f237e139]
+              - generic [ref=f237e140]: "0"
+            - paragraph [ref=f237e146]: Mixed bag for warm-ups, breakouts and family rounds.
+            - generic [ref=f237e147]: Browse
+      - generic [ref=f237e153]:
+        - paragraph [ref=f237e154]: How it works
+        - heading "Three steps to a live match." [level=2] [ref=f237e155]
+        - list [ref=f237e156]:
+          - listitem [ref=f237e157]:
+            - paragraph [ref=f237e158]: "01"
+            - heading "Pick a quiz" [level=3] [ref=f237e159]
+            - paragraph [ref=f237e160]: Choose from public quizzes or build your own.
+          - listitem [ref=f237e161]:
+            - paragraph [ref=f237e162]: "02"
+            - heading "Share the code" [level=3] [ref=f237e163]
+            - paragraph [ref=f237e164]: One link joins every phone in the room instantly.
+          - listitem [ref=f237e165]:
+            - paragraph [ref=f237e166]: "03"
+            - heading "Play live" [level=3] [ref=f237e167]
+            - paragraph [ref=f237e168]: Answer on your device and climb the live leaderboard.
+    - contentinfo [ref=f237e169]:
+      - generic [ref=f237e170]:
+        - generic [ref=f237e171]:
+          - generic [ref=f237e172]:
+            - img "Sportify mark" [ref=f237e173]
+            - generic [ref=f237e178]: Sportify Arena
+          - paragraph [ref=f237e179]: Built for live sport. Zero install, zero login — one link joins every device in the room.
+        - navigation "Categories" [ref=f237e180]:
+          - heading "Categories" [level=3] [ref=f237e181]
+          - list [ref=f237e182]:
+            - listitem [ref=f237e183]:
+              - link "Kabaddi" [ref=f237e184] [cursor=pointer]:
+                - /url: /quizzes?category=kabaddi
+            - listitem [ref=f237e185]:
+              - link "Cricket" [ref=f237e186] [cursor=pointer]:
+                - /url: /quizzes?category=cricket
+            - listitem [ref=f237e187]:
+              - link "Football" [ref=f237e188] [cursor=pointer]:
+                - /url: /quizzes?category=football
+            - listitem [ref=f237e189]:
+              - link "Athletics" [ref=f237e190] [cursor=pointer]:
+                - /url: /quizzes?category=athletics
+            - listitem [ref=f237e191]:
+              - link "Fun Trivia" [ref=f237e192] [cursor=pointer]:
+                - /url: /quizzes?category=fun_trivia
+        - navigation "Play" [ref=f237e193]:
+          - heading "Play" [level=3] [ref=f237e194]
+          - list [ref=f237e195]:
+            - listitem [ref=f237e196]:
+              - link "Browse quizzes" [ref=f237e197] [cursor=pointer]:
+                - /url: /quizzes
+            - listitem [ref=f237e198]:
+              - link "Join with a code" [ref=f237e199] [cursor=pointer]:
+                - /url: /play
+            - listitem [ref=f237e200]:
+              - link "Host sign in" [ref=f237e201] [cursor=pointer]:
+                - /url: /host/login
+        - generic [ref=f237e202]:
+          - heading "How it works" [level=3] [ref=f237e203]
+          - list [ref=f237e204]:
+            - listitem [ref=f237e205]: Pick a quiz and open a room.
+            - listitem [ref=f237e206]: Share one link in your meeting chat.
+            - listitem [ref=f237e207]: Play live with a podium finish.
+      - generic [ref=f237e208]:
+        - paragraph [ref=f237e209]: © 2026 Sportify. Built for live sport.
+        - paragraph [ref=f237e210]: ARENA · LIVE
+  - button "Open Next.js Dev Tools" [ref=f237e216] [cursor=pointer]

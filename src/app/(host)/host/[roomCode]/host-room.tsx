@@ -132,23 +132,33 @@ export function HostRoom({ code, initialSnapshot, quiz, meetUrl }: HostRoomProps
         {/* Invite */}
         {room.status === "lobby" ? <MeetInvite quizTitle={quiz.title} code={code} meetUrl={meetUrl} /> : null}
 
-        {/* Question panel */}
+        {/* Question panel — smooth slide between questions */}
         {question && room.status !== "lobby" ? (
-          <QuestionPreview
-            prompt={question.prompt}
-            imageUrl={question.imageUrl}
-            options={question.options}
-            pointsMultiplier={question.pointsMultiplier}
-            questionNumber={room.currentQuestionIndex + 1}
-            totalQuestions={room.totalQuestions}
-            answered={revealed ? room.answeredCount : (live?.answered ?? room.answeredCount)}
-            participants={live?.participants ?? room.participantCount}
-            remainingSeconds={remainingSeconds}
-            revealed={revealed}
-            correctIndex={question.correctIndex}
-            explanation={question.explanation}
-            breakdown={question.breakdown}
-          />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={question.id}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, x: 32 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, x: -32 }}
+              transition={{ duration: reduced ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <QuestionPreview
+                prompt={question.prompt}
+                imageUrl={question.imageUrl}
+                options={question.options}
+                pointsMultiplier={question.pointsMultiplier}
+                questionNumber={room.currentQuestionIndex + 1}
+                totalQuestions={room.totalQuestions}
+                answered={revealed ? room.answeredCount : (live?.answered ?? room.answeredCount)}
+                participants={live?.participants ?? room.participantCount}
+                remainingSeconds={remainingSeconds}
+                revealed={revealed}
+                correctIndex={question.correctIndex}
+                explanation={question.explanation}
+                breakdown={question.breakdown}
+              />
+            </motion.div>
+          </AnimatePresence>
         ) : null}
 
         {/* Leaderboard / podium */}

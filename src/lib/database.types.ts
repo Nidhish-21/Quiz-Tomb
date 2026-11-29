@@ -38,6 +38,7 @@ export interface Database {
           category: DbEnumValues["sport_category"];
           cover_theme: DbEnumValues["cover_theme"];
           visibility: DbEnumValues["quiz_visibility"];
+          created_by: string | null;
           created_at: string;
           updated_at: string;
           published_at: string | null;
@@ -50,6 +51,7 @@ export interface Database {
           category?: DbEnumValues["sport_category"];
           cover_theme?: DbEnumValues["cover_theme"];
           visibility?: DbEnumValues["quiz_visibility"];
+          created_by?: string | null;
           created_at?: string;
           updated_at?: string;
           published_at?: string | null;
@@ -62,6 +64,7 @@ export interface Database {
           category?: DbEnumValues["sport_category"];
           cover_theme?: DbEnumValues["cover_theme"];
           visibility?: DbEnumValues["quiz_visibility"];
+          created_by?: string | null;
           created_at?: string;
           updated_at?: string;
           published_at?: string | null;

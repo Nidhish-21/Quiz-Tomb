@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SportifyMark } from "@/components/layout/sportify-mark";
+import { QuizTombMark } from "@/components/layout/quiz-tomb-mark";
 import { Container } from "@/components/layout/container";
 
 export default function NotFound() {
@@ -8,7 +8,7 @@ export default function NotFound() {
       <div aria-hidden className="court-lines" />
       <Container size="narrow" className="relative">
         <div className="mx-auto flex justify-center">
-          <SportifyMark className="h-14 w-14" />
+          <QuizTombMark className="h-14 w-14" />
         </div>
         <p className="mono-code mt-6 text-sm tracking-[0.3em] text-lime-400/80">ERROR 404</p>
         <h1 className="font-display mt-3 text-4xl font-semibold sm:text-5xl">

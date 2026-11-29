@@ -1,8 +1,11 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Radio, Users } from "lucide-react";
-import { CATEGORY_LABELS } from "@/lib/constants";
+import { CATEGORY_LABELS, LIMITS } from "@/lib/constants";
+import { initials } from "@/lib/utils";
 import type { SportCategory } from "@/lib/types";
+import type { PresenceMeta } from "@/lib/types";
 
 export interface PlayerLobbyProps {
   quizTitle: string;
@@ -10,6 +13,8 @@ export interface PlayerLobbyProps {
   displayName: string;
   participantCount: number;
   connected: boolean;
+  /** Live presence roster, used for the join pills. */
+  players?: PresenceMeta[];
 }
 
 export function PlayerLobby({
@@ -18,7 +23,11 @@ export function PlayerLobby({
   displayName,
   participantCount,
   connected,
+  players = [],
 }: PlayerLobbyProps) {
+  const reduced = useReducedMotion();
+  const roster = players.filter((player) => player.role !== "host").slice(0, LIMITS.rosterPreview);
+
   return (
     <div className="surface w-full max-w-md p-6 text-center">
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lime-400/15">
@@ -43,6 +52,34 @@ export function PlayerLobby({
           {connected ? "Connected" : "Connecting…"}
         </span>
       </div>
+
+      {/* Join pills: every arrival springs in, departures fade out. */}
+      {roster.length > 0 ? (
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          <AnimatePresence initial={false}>
+            {roster.map((player) => (
+              <motion.li
+                key={player.participantId ?? player.joinedAt}
+                layout
+                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8, y: 6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                transition={
+                  reduced
+                    ? { duration: 0.001 }
+                    : { type: "spring", stiffness: 420, damping: 26 }
+                }
+                className="inline-flex items-center gap-2 rounded-full border border-mist-100/10 bg-arena-950/50 py-1 pr-3 pl-1"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lime-400/15 text-[0.65rem] font-semibold text-lime-400">
+                  {initials(player.name ?? "?")}
+                </span>
+                <span className="max-w-28 truncate text-xs text-mist-100">{player.name ?? "Player"}</span>
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </ul>
+      ) : null}
     </div>
   );
 }

@@ -45,6 +45,12 @@ function warn(context: string, error: unknown) {
   console.warn(`[queries] ${context}:`, error instanceof Error ? error.message : error);
 }
 
+/**
+ * Page-level ownership gate (H-2), re-exported from the shared resolver so the
+ * host pages and the actions agree on one implementation.
+ */
+export { isQuizOwnedBy } from "../ownership";
+
 /** Never let an unreachable database break the build. */
 async function safe<T>(context: string, run: () => Promise<T>, fallback: T): Promise<T> {
   try {
@@ -300,15 +306,18 @@ export async function getCategoryCounts(): Promise<Record<SportCategory, number>
   return counts;
 }
 
-export async function getAllQuizzesForHost(): Promise<Quiz[]> {
+/**
+ * Host dashboard list. Scoped to `hostId` when given, so a host only ever sees
+ * (and manages) their own quizzes (H-2).
+ */
+export async function getAllQuizzesForHost(hostId?: string): Promise<Quiz[]> {
   return safe(
     "host quiz list",
     async () => {
       const admin = createAdminClient();
-      const { data, error } = await admin
-        .from("quizzes")
-        .select("*")
-        .order("updated_at", { ascending: false });
+      let query = admin.from("quizzes").select("*").order("updated_at", { ascending: false });
+      if (hostId) query = query.eq("created_by", hostId);
+      const { data, error } = await query;
       if (error) throw error;
       const rows = (data ?? []) as QuizRow[];
       const counts = await countQuestionSet(rows.map((row) => row.id));

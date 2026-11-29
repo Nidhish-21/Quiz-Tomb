@@ -13,7 +13,7 @@ export interface MeetInviteProps {
 }
 
 export function inviteText(quizTitle: string, joinUrl: string, code: string, meetUrl?: string): string {
-  const lines = [`🎯 Sportify Arena — ${quizTitle}`, `Join: ${joinUrl}`, `Code: ${code}`];
+  const lines = [`🎯 Quiz Tomb — ${quizTitle}`, `Join: ${joinUrl}`, `Code: ${code}`];
   if (meetUrl) lines.push(meetUrl);
   return lines.join("\n");
 }

@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Medal, RotateCcw } from "lucide-react";
+import { firePodiumCelebration } from "@/components/motion/confetti";
 import { cn, formatScore, ordinal } from "@/lib/utils";
 import type { LeaderboardEntry } from "@/lib/types";
 
@@ -14,8 +17,14 @@ export interface FinalPodiumProps {
 const MEDALS = ["text-saffron-500", "text-mist-100", "text-[#e0884a]"];
 
 export function FinalPodium({ podium, leaderboard, me, onPlayAgain }: FinalPodiumProps) {
+  const reduced = useReducedMotion();
   const order = [podium[1], podium[0], podium[2]];
   const heights = ["h-28", "h-36", "h-20"];
+
+  // Canvas confetti on the final podium (reduced-motion safe).
+  useEffect(() => {
+    firePodiumCelebration();
+  }, []);
 
   return (
     <div className="relative overflow-hidden py-6">
@@ -42,21 +51,39 @@ export function FinalPodium({ podium, leaderboard, me, onPlayAgain }: FinalPodiu
           {order.map((entry, position) => {
             const place = position === 1 ? 1 : position === 0 ? 2 : 3;
             return (
-              <div key={place} className="flex w-24 flex-col items-center sm:w-28">
+              <motion.div
+                key={place}
+                initial={reduced ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={
+                  reduced
+                    ? { duration: 0.001 }
+                    : { delay: 0.08 * position, type: "spring", stiffness: 320, damping: 24 }
+                }
+                className="flex w-24 flex-col items-center sm:w-28"
+              >
                 <Medal className={cn("h-6 w-6", MEDALS[place - 1])} />
                 <span className="mono-code mt-1 text-lg font-bold">{entry ? ordinal(place) : "—"}</span>
                 <p className="mt-1 line-clamp-1 max-w-full text-sm font-medium text-mist-100">
                   {entry?.name ?? "—"}
                 </p>
                 <p className="text-xs text-mist-400">{entry ? formatScore(entry.score) : "0"}</p>
-                <div
+                <motion.div
                   className={cn(
                     "mt-2 w-full rounded-t-xl border border-mist-100/15",
                     place === 1 ? "bg-lime-400/25" : "bg-arena-800/70",
                     heights[position],
                   )}
+                  initial={reduced ? false : { scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
+                  transition={
+                    reduced
+                      ? { duration: 0.001 }
+                      : { delay: 0.12 + 0.09 * position, type: "spring", stiffness: 260, damping: 22 }
+                  }
+                  style={{ transformOrigin: "bottom" }}
                 />
-              </div>
+              </motion.div>
             );
           })}
         </div>
@@ -72,9 +99,17 @@ export function FinalPodium({ podium, leaderboard, me, onPlayAgain }: FinalPodiu
           <div className="mx-auto mt-6 max-w-md text-left">
             <h3 className="text-xs tracking-[0.18em] text-mist-400 uppercase">Final standings</h3>
             <ol className="mt-3 space-y-1.5">
-              {leaderboard.map((entry) => (
-                <li
-                  key={entry.rank}
+              {leaderboard.map((entry, index) => (
+                <motion.li
+                  key={entry.name}
+                  layout={!reduced}
+                  initial={reduced ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={
+                    reduced
+                      ? { duration: 0.001 }
+                      : { delay: 0.05 * index, type: "spring", stiffness: 380, damping: 30 }
+                  }
                   className={cn(
                     "flex items-center justify-between rounded-xl px-3 py-2 text-sm",
                     me && entry.name === me.displayName ? "bg-lime-400/10 text-lime-400" : "text-mist-400",
@@ -85,7 +120,7 @@ export function FinalPodium({ podium, leaderboard, me, onPlayAgain }: FinalPodiu
                     {entry.name}
                   </span>
                   <span className="font-semibold">{formatScore(entry.score)}</span>
-                </li>
+                </motion.li>
               ))}
             </ol>
           </div>

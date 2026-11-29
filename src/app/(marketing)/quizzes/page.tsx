@@ -33,7 +33,7 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       url: "/quizzes",
-      title: "Live quizzes · Sportify Arena",
+      title: "Live quizzes · Quiz Tomb",
       description: "Browse live sport quizzes by category.",
       siteName: SITE_NAME,
     },
@@ -44,7 +44,7 @@ export async function generateMetadata({
     return {
       ...base,
       title: `${label} quizzes`,
-      description: `Live ${label.toLowerCase()} quizzes on Sportify Arena. Open a room and play.`,
+      description: `Live ${label.toLowerCase()} quizzes on Quiz Tomb. Open a room and play.`,
       // `?category=` canonicalises to /quizzes (SPEC §12.1).
       alternates: { canonical: "/quizzes" },
     };
