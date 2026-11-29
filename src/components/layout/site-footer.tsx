@@ -74,7 +74,23 @@ export function SiteFooter() {
         <p>
           © {year} Quiz Tomb. {SITE_TAGLINE}
         </p>
-        <p className="mono-code">TOMB · LIVE</p>
+        <div className="flex flex-wrap items-center gap-4">
+          <nav aria-label="Legal">
+            <ul className="flex items-center gap-4">
+              <li>
+                <Link href="/privacy" className="transition-colors hover:text-lime-400">
+                  Privacy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="transition-colors hover:text-lime-400">
+                  Terms
+                </Link>
+              </li>
+            </ul>
+          </nav>
+          <p className="mono-code">TOMB · LIVE</p>
+        </div>
       </Container>
     </footer>
   );
