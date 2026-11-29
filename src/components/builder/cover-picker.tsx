@@ -25,7 +25,7 @@ export function CoverPicker({ value, onChange }: CoverPickerProps) {
             onClick={() => onChange(theme.value)}
             className={cn(
               "relative h-14 w-20 overflow-hidden rounded-xl border transition-all",
-              selected ? "border-lime-400 ring-2 ring-lime-400/40" : "border-mist-100/15 hover:border-mist-100/40",
+              selected ? "border-flux-400 ring-2 ring-flux-400/40" : "border-mist-100/15 hover:border-mist-100/40",
             )}
           >
             <span
@@ -37,7 +37,7 @@ export function CoverPicker({ value, onChange }: CoverPickerProps) {
             />
             {selected ? (
               <span className="absolute inset-0 flex items-center justify-center bg-arena-950/40">
-                <Check className="h-5 w-5 text-lime-400" />
+                <Check className="h-5 w-5 text-flux-400" />
               </span>
             ) : null}
             <span className="absolute bottom-1 left-1.5 text-[0.6rem] font-medium text-white/90 drop-shadow">
@@ -51,10 +51,10 @@ export function CoverPicker({ value, onChange }: CoverPickerProps) {
 }
 
 const COVER_GRADIENT_CSS: Record<CoverTheme, string> = {
-  court_green: "linear-gradient(135deg, #0c1f17 0%, #17482f 52%, #3f8a4f 100%)",
-  stadium_night: "linear-gradient(135deg, #07120d 0%, #123026 48%, #1f5570 100%)",
-  saffron_flare: "linear-gradient(135deg, #2a1206 0%, #8a3a12 55%, #ff8a3d 100%)",
-  ocean_blue: "linear-gradient(135deg, #04141d 0%, #0e4a63 55%, #2b93b8 100%)",
-  midnight_purple: "linear-gradient(135deg, #0d0718 0%, #3b1d63 58%, #7c4fc4 100%)",
-  sunset_orange: "linear-gradient(135deg, #1d0a05 0%, #7a2b12 55%, #e0662f 100%)",
+  court_green: "linear-gradient(135deg, #0a1030 0%, #22307a 52%, #6d5fd6 100%)",
+  stadium_night: "linear-gradient(135deg, #0a1030 0%, #152a5e 48%, #2b4c93 100%)",
+  saffron_flare: "linear-gradient(135deg, #2a0a30 0%, #7c1d9e 55%, #d946ef 100%)",
+  ocean_blue: "linear-gradient(135deg, #071024 0%, #1e3a8a 55%, #3b82f6 100%)",
+  midnight_purple: "linear-gradient(135deg, #120726 0%, #4c1d95 58%, #8b5cf6 100%)",
+  sunset_orange: "linear-gradient(135deg, #2a0a22 0%, #9d2a7a 55%, #ec4899 100%)",
 };

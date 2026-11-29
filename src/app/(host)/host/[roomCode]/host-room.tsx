@@ -97,7 +97,7 @@ export function HostRoom({ code, initialSnapshot, quiz, meetUrl }: HostRoomProps
         </p>
         <Link
           href="/host"
-          className="btn-sheen mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-lime-400 px-6 text-sm font-semibold text-arena-950"
+          className="btn-sheen mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-gradient-flux px-6 text-sm font-semibold text-white shadow-glow-flux"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to dashboard
@@ -119,7 +119,7 @@ export function HostRoom({ code, initialSnapshot, quiz, meetUrl }: HostRoomProps
             <span
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs",
-                connected ? "border-lime-400/40 text-lime-400" : "border-mist-100/20 text-mist-400",
+                connected ? "border-flux-400/40 text-flux-400" : "border-mist-100/20 text-mist-400",
               )}
             >
               {connected ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
@@ -221,7 +221,7 @@ export function HostRoom({ code, initialSnapshot, quiz, meetUrl }: HostRoomProps
         <div className="surface rounded-card p-4 text-center">
           <Link
             href={`/quizzes/${snapshot.quiz.slug}`}
-            className="text-xs text-mist-400 transition-colors hover:text-lime-400"
+            className="text-xs text-mist-400 transition-colors hover:text-flux-400"
           >
             View public quiz page →
           </Link>

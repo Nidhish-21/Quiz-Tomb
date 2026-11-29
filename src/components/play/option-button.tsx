@@ -16,9 +16,9 @@ export interface OptionButtonProps {
 
 const STATE_CLASSES: Record<OptionState, string> = {
   idle:
-    "border-mist-100/15 bg-arena-900/70 text-mist-100 hover:border-lime-400/60 hover:bg-arena-800/70",
+    "border-mist-100/15 bg-arena-900/70 text-mist-100 hover:border-flux-400/60 hover:bg-arena-800/70",
   chosen: "border-saffron-500 bg-saffron-500/20 text-mist-100",
-  correct: "border-lime-400 bg-lime-400/20 text-mist-100",
+  correct: "border-flux-400 bg-flux-400/20 text-mist-100",
   wrong: "border-coral-500 bg-coral-500/20 text-mist-100",
   dim: "border-mist-100/10 bg-arena-900/40 text-mist-400/60",
   disabled: "border-mist-100/10 bg-arena-900/40 text-mist-400/50",
@@ -61,7 +61,7 @@ export function OptionButton({
         className={cn(
           "mono-code flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-sm font-semibold",
           state === "correct"
-            ? "border-lime-400 text-lime-400"
+            ? "border-flux-400 text-flux-400"
             : state === "wrong"
               ? "border-coral-500 text-coral-500"
               : "border-mist-100/20 text-mist-400",

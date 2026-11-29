@@ -8,10 +8,10 @@ export const STATUS_LABELS: Record<RoomStatus, string> = {
   finished: "Finished",
 };
 
-export const STATUS_TONE: Record<RoomStatus, "lime" | "saffron" | "coral" | "neutral"> = {
-  lobby: "lime",
+export const STATUS_TONE: Record<RoomStatus, "flux" | "saffron" | "coral" | "neutral"> = {
+  lobby: "flux",
   question: "saffron",
   reveal: "saffron",
-  leaderboard: "lime",
+  leaderboard: "flux",
   finished: "neutral",
 };

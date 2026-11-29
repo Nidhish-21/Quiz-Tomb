@@ -58,7 +58,7 @@ export function JsonImporter({ onImport, busy }: JsonImporterProps) {
     <div className="surface rounded-card p-5">
       <div className="flex items-center justify-between">
         <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-mist-100">
-          <FileJson className="h-4 w-4 text-lime-400" />
+          <FileJson className="h-4 w-4 text-flux-400" />
           Import questions
         </h3>
         <div className="inline-flex rounded-full border border-mist-100/15 bg-arena-950/60 p-0.5">
@@ -69,7 +69,7 @@ export function JsonImporter({ onImport, busy }: JsonImporterProps) {
               onClick={() => setMode(value)}
               className={cn(
                 "rounded-full px-3 py-1 text-xs font-medium transition-colors",
-                mode === value ? "bg-lime-400 text-arena-950" : "text-mist-400 hover:text-mist-100",
+                mode === value ? "bg-gradient-flux text-white shadow-glow-flux" : "text-mist-400 hover:text-mist-100",
               )}
             >
               {value === "append" ? "Append" : "Replace all"}
@@ -92,7 +92,7 @@ export function JsonImporter({ onImport, busy }: JsonImporterProps) {
         <p
           className={cn(
             "text-xs",
-            !text.trim() ? "text-mist-400" : preview.valid ? "text-lime-400" : "text-coral-500",
+            !text.trim() ? "text-mist-400" : preview.valid ? "text-flux-400" : "text-coral-500",
           )}
         >
           {!text.trim()

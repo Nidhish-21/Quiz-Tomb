@@ -36,7 +36,7 @@ export function Eyebrow({
   return (
     <p
       className={cn(
-        "text-[0.7rem] font-semibold tracking-[0.24em] text-lime-400/90 uppercase",
+        "text-[0.7rem] font-semibold tracking-[0.24em] text-flux-400/90 uppercase",
         className,
       )}
       {...props}

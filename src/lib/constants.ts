@@ -46,12 +46,12 @@ export const CATEGORY_LABELS: Record<SportCategory, string> = {
 };
 
 export const COVER_THEMES = [
-  { value: "court_green", label: "Court Green", gradient: "cover-court_green", swatch: "#1d5a3a" },
-  { value: "stadium_night", label: "Stadium Night", gradient: "cover-stadium_night", swatch: "#1f5570" },
-  { value: "saffron_flare", label: "Saffron Flare", gradient: "cover-saffron_flare", swatch: "#ff8a3d" },
-  { value: "ocean_blue", label: "Ocean Blue", gradient: "cover-ocean_blue", swatch: "#2b93b8" },
-  { value: "midnight_purple", label: "Midnight Purple", gradient: "cover-midnight_purple", swatch: "#7c4fc4" },
-  { value: "sunset_orange", label: "Sunset Orange", gradient: "cover-sunset_orange", swatch: "#e0662f" },
+  { value: "court_green", label: "Court Blue", gradient: "cover-court_green", swatch: "#22307a" },
+  { value: "stadium_night", label: "Stadium Night", gradient: "cover-stadium_night", swatch: "#2b4c93" },
+  { value: "saffron_flare", label: "Magenta Flare", gradient: "cover-saffron_flare", swatch: "#d946ef" },
+  { value: "ocean_blue", label: "Ocean Blue", gradient: "cover-ocean_blue", swatch: "#3b82f6" },
+  { value: "midnight_purple", label: "Midnight Purple", gradient: "cover-midnight_purple", swatch: "#8b5cf6" },
+  { value: "sunset_orange", label: "Pink Sunset", gradient: "cover-sunset_orange", swatch: "#ec4899" },
 ] as const satisfies readonly {
   value: CoverTheme;
   label: string;

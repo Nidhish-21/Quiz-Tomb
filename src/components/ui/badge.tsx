@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const tones = {
-  lime: "border-lime-400/40 bg-lime-400/15 text-lime-400",
+  flux: "border-flux-400/40 bg-flux-400/15 text-flux-400",
   saffron: "border-saffron-500/40 bg-saffron-500/15 text-saffron-500",
   coral: "border-coral-500/40 bg-coral-500/15 text-coral-500",
   neutral: "border-mist-100/20 bg-mist-100/10 text-mist-400",
@@ -60,7 +60,7 @@ export function Progress({ value, max = 100, className, barClassName, label }: P
       aria-label={label}
     >
       <div
-        className={cn("h-full rounded-full bg-lime-400 transition-[width] duration-500", barClassName)}
+        className={cn("h-full rounded-full bg-flux-400 transition-[width] duration-500", barClassName)}
         style={{ width: `${pct}%` }}
       />
     </div>

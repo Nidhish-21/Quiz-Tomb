@@ -23,7 +23,7 @@ export function AnswerBreakdown({ counts, correctIndex, options, answered }: Ans
             <span
               className={cn(
                 "mono-code flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-semibold",
-                isCorrect ? "border-lime-400 text-lime-400" : "border-mist-100/20 text-mist-400",
+                isCorrect ? "border-flux-400 text-flux-400" : "border-mist-100/20 text-mist-400",
               )}
             >
               {isCorrect ? <Check className="h-3.5 w-3.5" /> : LIMITS.optionLabels[index]}
@@ -31,13 +31,13 @@ export function AnswerBreakdown({ counts, correctIndex, options, answered }: Ans
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between text-xs">
                 <span className="truncate text-mist-400">{options[index]}</span>
-                <span className={cn("ml-2 font-semibold", isCorrect ? "text-lime-400" : "text-mist-400")}>
+                <span className={cn("ml-2 font-semibold", isCorrect ? "text-flux-400" : "text-mist-400")}>
                   {formatScore(count)}
                 </span>
               </div>
               <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-arena-950/80">
                 <div
-                  className={cn("h-full rounded-full", isCorrect ? "bg-lime-400" : "bg-mist-400/50")}
+                  className={cn("h-full rounded-full", isCorrect ? "bg-flux-400" : "bg-mist-400/50")}
                   style={{ width: `${(count / max) * 100}%` }}
                 />
               </div>

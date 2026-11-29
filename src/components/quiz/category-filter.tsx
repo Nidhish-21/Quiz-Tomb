@@ -70,12 +70,12 @@ function CategoryChip({
       className={cn(
         "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm transition-all duration-200",
         active
-          ? "border-lime-400/70 bg-lime-400/15 text-lime-400"
+          ? "border-flux-400/70 bg-flux-400/15 text-flux-400"
           : "border-mist-100/15 bg-arena-900/60 text-mist-400 hover:border-mist-100/40 hover:text-mist-100",
       )}
     >
       {label}
-      <span className={cn("text-xs", active ? "text-lime-400/80" : "text-mist-400/70")}>
+      <span className={cn("text-xs", active ? "text-flux-400/80" : "text-mist-400/70")}>
         {count}
       </span>
     </Link>

@@ -3,7 +3,7 @@
 import confetti from "canvas-confetti";
 import { useReducedMotion } from "framer-motion";
 
-const COLORS = ["#b6f36a", "#ff8a3d", "#eaf4ee", "#2b93b8"];
+const COLORS = ["#818cf8", "#a855f7", "#e879f9", "#f8fafc"];
 
 export interface CelebrateOptions {
   /** Horizontal origin of the burst (0–1, default 0.5 = center). */

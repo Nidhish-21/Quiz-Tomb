@@ -15,7 +15,7 @@ export function AnswerFeedback({ isCorrect, pointsAwarded, streak }: AnswerFeedb
       className={cn(
         "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold",
         isCorrect
-          ? "border-lime-400/50 bg-lime-400/15 text-lime-400"
+          ? "border-flux-400/50 bg-flux-400/15 text-flux-400"
           : "border-coral-500/50 bg-coral-500/15 text-coral-500",
       )}
     >

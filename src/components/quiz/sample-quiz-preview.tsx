@@ -90,7 +90,7 @@ export function SampleQuizPreview() {
   return (
     <div className="surface-raised relative w-full overflow-hidden rounded-card p-5 text-left sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <span className="mono-code text-xs tracking-[0.28em] text-lime-400/80">
+        <span className="mono-code text-xs tracking-[0.28em] text-flux-400/80">
           {finished ? "FINAL SCORE" : `QUESTION ${index + 1}/${SAMPLE_QUESTIONS.length}`}
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-mist-100/15 px-2.5 py-1 text-xs text-mist-400">
@@ -110,7 +110,7 @@ export function SampleQuizPreview() {
               transition={{ duration: reduced ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}
               className="text-center"
             >
-              <p className="mono-code text-xs tracking-[0.3em] text-lime-400/80">FINAL PODIUM</p>
+              <p className="mono-code text-xs tracking-[0.3em] text-flux-400/80">FINAL PODIUM</p>
               <p className="font-display mt-2 text-3xl">{formatScore(score)} points</p>
               <p className="mt-2 text-sm text-mist-400">
                 You placed <span className="font-semibold text-mist-100">{ordinal(board.findIndex((row) => row.name === "You") + 1)}</span>{" "}
@@ -120,14 +120,14 @@ export function SampleQuizPreview() {
                 <button
                   type="button"
                   onClick={reset}
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-mist-100/25 px-5 text-sm text-mist-100 transition-colors hover:border-lime-400 hover:text-lime-400"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-mist-100/25 px-5 text-sm text-mist-100 transition-colors hover:border-flux-400 hover:text-flux-400"
                 >
                   <RotateCcw className="h-4 w-4" />
                   Play again
                 </button>
                 <Link
                   href="/play"
-                  className="btn-sheen inline-flex h-11 items-center gap-2 rounded-full bg-lime-400 px-5 text-sm font-semibold text-arena-950"
+                  className="btn-sheen inline-flex h-11 items-center gap-2 rounded-full bg-gradient-flux px-5 text-sm font-semibold text-white shadow-glow-flux"
                 >
                   Join a real room
                   <ArrowRight className="h-4 w-4" />
@@ -170,8 +170,8 @@ export function SampleQuizPreview() {
                       transition={{ type: "spring", stiffness: 480, damping: 24, mass: 0.5 }}
                       className={cn(
                         "flex min-h-12 items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left text-sm transition-colors duration-150",
-                        state === "idle" && "border-mist-100/15 bg-arena-900/70 text-mist-100 hover:border-lime-400/60 hover:bg-arena-800/70",
-                        state === "correct" && "border-lime-400 bg-lime-400/20 text-mist-100",
+                        state === "idle" && "border-mist-100/15 bg-arena-900/70 text-mist-100 hover:border-flux-400/60 hover:bg-arena-800/70",
+                        state === "correct" && "border-flux-400 bg-flux-400/20 text-mist-100",
                         state === "wrong" && "border-coral-500 bg-coral-500/20 text-mist-100",
                         state === "dim" && "border-mist-100/10 bg-arena-900/40 text-mist-400/60",
                         answered && "cursor-not-allowed",
@@ -181,7 +181,7 @@ export function SampleQuizPreview() {
                         className={cn(
                           "mono-code flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-semibold",
                           state === "correct"
-                            ? "border-lime-400 text-lime-400"
+                            ? "border-flux-400 text-flux-400"
                             : state === "wrong"
                               ? "border-coral-500 text-coral-500"
                               : "border-mist-100/20 text-mist-400",
@@ -204,7 +204,7 @@ export function SampleQuizPreview() {
                     className="mt-4 flex flex-wrap items-center justify-between gap-3"
                   >
                     <p className="text-sm text-mist-400">
-                      <span className={cn("font-semibold", chosen === question.correctIndex ? "text-lime-400" : "text-coral-500")}>
+                      <span className={cn("font-semibold", chosen === question.correctIndex ? "text-flux-400" : "text-coral-500")}>
                         {chosen === question.correctIndex ? "Correct!" : "Not this time."}
                       </span>{" "}
                       {question.explanation}
@@ -212,7 +212,7 @@ export function SampleQuizPreview() {
                     <button
                       type="button"
                       onClick={next}
-                      className="inline-flex h-10 items-center gap-2 rounded-full bg-lime-400 px-4 text-sm font-semibold text-arena-950"
+                      className="inline-flex h-10 items-center gap-2 rounded-full bg-gradient-flux px-4 text-sm font-semibold text-white shadow-glow-flux"
                     >
                       {index + 1 < SAMPLE_QUESTIONS.length ? "Next question" : "See the podium"}
                       <ArrowRight className="h-4 w-4" />
@@ -235,7 +235,7 @@ export function SampleQuizPreview() {
                 exit={reduced ? { opacity: 0 } : { opacity: 0, y: -52 }}
                 transition={{ duration: reduced ? 0.15 : 0.95, ease: [0.16, 1, 0.3, 1] }}
                 onAnimationComplete={() => setPopup(null)}
-                className="mono-code absolute right-0 whitespace-nowrap text-lg font-bold text-lime-400"
+                className="mono-code absolute right-0 whitespace-nowrap text-lg font-bold text-flux-400"
               >
                 +{formatScore(popup.points)}
               </motion.span>
@@ -257,12 +257,12 @@ export function SampleQuizPreview() {
                 transition={reduced ? { duration: 0.001 } : { type: "spring", stiffness: 340, damping: 28 }}
                 className={cn(
                   "relative flex items-center justify-between overflow-hidden rounded-xl px-3 py-1.5 text-sm",
-                  isYou ? "bg-lime-400/10 text-lime-400" : "text-mist-400",
+                  isYou ? "bg-flux-400/10 text-flux-400" : "text-mist-400",
                 )}
               >
                 <motion.span
                   aria-hidden
-                  className={cn("absolute inset-y-0 left-0 rounded-xl", isYou ? "bg-lime-400/15" : "bg-mist-100/5")}
+                  className={cn("absolute inset-y-0 left-0 rounded-xl", isYou ? "bg-flux-400/15" : "bg-mist-100/5")}
                   initial={false}
                   animate={{ width: `${(row.score / topScore) * 100}%` }}
                   transition={reduced ? { duration: 0.001 } : { duration: 0.45, ease: [0.16, 1, 0.3, 1] }}

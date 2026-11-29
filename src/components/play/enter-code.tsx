@@ -60,7 +60,7 @@ export function EnterCode() {
           className={cn(
             "mono-code w-full rounded-2xl border bg-arena-950/70 py-4 text-center text-3xl tracking-[0.4em] text-mist-100",
             "placeholder:text-mist-400/40 focus:outline-none",
-            error ? "border-coral-500/70" : "border-mist-100/15 focus:border-lime-400/70",
+            error ? "border-coral-500/70" : "border-mist-100/15 focus:border-flux-400/70",
           )}
           placeholder="000000"
         />

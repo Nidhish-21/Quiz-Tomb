@@ -32,7 +32,7 @@ export function QuestionRow({
       <span aria-hidden className="text-mist-400/60">
         <GripVertical className="h-4 w-4" />
       </span>
-      <span className="mono-code w-6 text-center text-sm text-lime-400/70">{question.position + 1}</span>
+      <span className="mono-code w-6 text-center text-sm text-flux-400/70">{question.position + 1}</span>
 
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm text-mist-100">{truncate(question.prompt, 64)}</p>
@@ -68,7 +68,7 @@ export function QuestionRow({
           type="button"
           onClick={onEdit}
           aria-label="Edit question"
-          className="rounded-lg p-1.5 text-mist-400 transition-colors hover:text-lime-400"
+          className="rounded-lg p-1.5 text-mist-400 transition-colors hover:text-flux-400"
         >
           <Pencil className="h-4 w-4" />
         </button>

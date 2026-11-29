@@ -1,16 +1,27 @@
 @import "tailwindcss";
 @import "../styles/animations.css";
+@import "../styles/tesseract.css";
 
 @theme inline {
-  /* Quiz Tomb design tokens — SPEC §2.4 */
-  --color-arena-950: #07120d;
-  --color-arena-900: #0c1f17;
-  --color-arena-800: #123026;
-  --color-lime-400: #b6f36a;
-  --color-saffron-500: #ff8a3d;
-  --color-coral-500: #ff5d5d;
-  --color-mist-100: #eaf4ee;
-  --color-mist-400: #9db3a8;
+  /* Quiz Tomb design tokens — the Tesseract cosmic identity.
+     Deep-space indigo-violet environment with electric blue → violet and
+     neon magenta → pink accents; the WebGL Tesseract keeps its own
+     electric blue / violet / magenta / pink neon palette on top. */
+  --color-arena-950: #070314;
+  --color-arena-900: #0e0a24;
+  --color-arena-800: #18103a;
+  --color-flux-500: #3b82f6;
+  --color-flux-400: #818cf8;
+  --color-flux-300: #a5b4fc;
+  --color-neon-500: #d946ef;
+  --color-neon-400: #e879f9;
+  --color-neon-300: #f0abfc;
+  --color-saffron-500: #e879f9;
+  --color-saffron-400: #f0abfc;
+  --color-coral-500: #fb5da2;
+  --color-coral-400: #fd7aa8;
+  --color-mist-100: #f8fafc;
+  --color-mist-400: #94a3b8;
 
   --radius-card: 1.25rem;
 
@@ -19,8 +30,8 @@
 }
 
 :root {
-  --arena-line: color-mix(in srgb, #b6f36a 14%, transparent);
-  --arena-line-soft: color-mix(in srgb, #eaf4ee 8%, transparent);
+  --arena-line: color-mix(in srgb, #818cf8 18%, transparent);
+  --arena-line-soft: color-mix(in srgb, #c084fc 12%, transparent);
   color-scheme: dark;
 }
 
@@ -30,28 +41,29 @@
 
 html {
   scroll-behavior: smooth;
-  background: #07120d;
+  background: #070314;
 }
 
 body {
   min-height: 100dvh;
   background:
-    radial-gradient(1100px 700px at 12% -10%, rgba(182, 243, 106, 0.09), transparent 62%),
-    radial-gradient(900px 600px at 92% 8%, rgba(255, 138, 61, 0.07), transparent 58%),
-    #07120d;
-  color: #eaf4ee;
+    radial-gradient(1200px 760px at 12% -8%, rgba(217, 70, 239, 0.12), transparent 62%),
+    radial-gradient(1000px 640px at 88% 6%, rgba(139, 92, 246, 0.16), transparent 58%),
+    radial-gradient(1150px 900px at 50% 112%, rgba(59, 130, 246, 0.13), transparent 62%),
+    #070314;
+  color: #f8fafc;
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: #b6f36a;
-  color: #07120d;
+  background: #8b5cf6;
+  color: #f8fafc;
 }
 
 :focus-visible {
-  outline: 2px solid #b6f36a;
+  outline: 2px solid #c084fc;
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -61,15 +73,15 @@ body {
   height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #07120d;
+  background: #070314;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1d4433;
+  background: #18103a;
   border-radius: 999px;
-  border: 2px solid #07120d;
+  border: 2px solid #070314;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2a5c45;
+  background: color-mix(in srgb, #818cf8 30%, #070314);
 }
 
 @layer base {
@@ -92,36 +104,37 @@ body {
   /* ---------- Surfaces ---------- */
   .surface {
     background:
-      linear-gradient(180deg, rgba(18, 48, 38, 0.86), rgba(12, 31, 23, 0.94));
+      linear-gradient(180deg, rgba(24, 16, 58, 0.55), rgba(14, 10, 36, 0.92));
     border: 1px solid var(--arena-line-soft);
     border-radius: var(--radius-card);
     box-shadow:
-      0 1px 0 rgba(234, 244, 238, 0.05) inset,
+      0 1px 0 rgba(248, 250, 252, 0.04) inset,
       0 24px 60px -32px rgba(0, 0, 0, 0.9);
   }
 
   .surface-glass {
-    background: rgba(7, 18, 13, 0.72);
-    border: 1px solid var(--arena-line-soft);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    background: rgba(14, 10, 36, 0.72);
+    border: 1px solid var(--arena-line);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
   }
 
   .surface-raised {
     background:
-      linear-gradient(160deg, rgba(28, 68, 52, 0.9), rgba(12, 31, 23, 0.96));
+      linear-gradient(160deg, rgba(76, 45, 140, 0.5), rgba(14, 10, 36, 0.96));
     border: 1px solid var(--arena-line);
     border-radius: var(--radius-card);
     box-shadow:
-      0 1px 0 rgba(234, 244, 238, 0.08) inset,
-      0 40px 90px -40px rgba(0, 0, 0, 0.95);
+      0 1px 0 rgba(248, 250, 252, 0.06) inset,
+      0 40px 90px -40px rgba(0, 0, 0, 0.95),
+      0 0 44px -26px rgba(139, 92, 246, 0.45);
   }
 
   .hairline {
     border-color: var(--arena-line-soft);
   }
 
-  /* ---------- Court background ---------- */
+  /* ---------- Arena backdrop ---------- */
   .court-lines {
     position: absolute;
     inset: 0;
@@ -132,7 +145,7 @@ body {
     background-size: 84px 84px;
     mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 78%);
     -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 78%);
-    opacity: 0.55;
+    opacity: 0.5;
   }
 
   .court-arc {
@@ -152,45 +165,63 @@ body {
     mix-blend-mode: overlay;
   }
 
-  .glow-lime {
-    box-shadow: 0 0 0 1px rgba(182, 243, 106, 0.28), 0 0 48px -8px rgba(182, 243, 106, 0.34);
+  .glow-flux {
+    box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.28), 0 0 48px -8px rgba(129, 140, 248, 0.34);
+  }
+
+  /* ---------- Cosmic gradient CTAs + luminous shadows ---------- */
+  .bg-gradient-flux {
+    background-image: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  }
+  .bg-gradient-neon {
+    background-image: linear-gradient(135deg, #d946ef, #ec4899);
+  }
+  .shadow-glow-flux {
+    box-shadow:
+      0 14px 44px -14px rgba(59, 130, 246, 0.6),
+      0 10px 30px -18px rgba(139, 92, 246, 0.55);
+  }
+  .shadow-glow-neon {
+    box-shadow:
+      0 14px 44px -14px rgba(217, 70, 239, 0.55),
+      0 10px 30px -18px rgba(236, 72, 153, 0.45);
   }
 
   /* ---------- Cover themes ---------- */
   .cover-court_green {
     background:
-      radial-gradient(120% 100% at 15% 0%, rgba(182, 243, 106, 0.36), transparent 55%),
-      linear-gradient(135deg, #0c1f17 0%, #17482f 52%, #3f8a4f 100%);
+      radial-gradient(120% 100% at 15% 0%, rgba(129, 140, 248, 0.36), transparent 55%),
+      linear-gradient(135deg, #0a1030 0%, #22307a 52%, #6d5fd6 100%);
   }
   .cover-stadium_night {
     background:
       radial-gradient(120% 100% at 85% 0%, rgba(127, 216, 255, 0.3), transparent 55%),
-      linear-gradient(135deg, #07120d 0%, #123026 48%, #1f5570 100%);
+      linear-gradient(135deg, #0a1030 0%, #152a5e 48%, #2b4c93 100%);
   }
   .cover-saffron_flare {
     background:
-      radial-gradient(120% 100% at 20% 0%, rgba(255, 208, 138, 0.5), transparent 55%),
-      linear-gradient(135deg, #2a1206 0%, #8a3a12 55%, #ff8a3d 100%);
+      radial-gradient(120% 100% at 20% 0%, rgba(240, 171, 252, 0.5), transparent 55%),
+      linear-gradient(135deg, #2a0a30 0%, #7c1d9e 55%, #d946ef 100%);
   }
   .cover-ocean_blue {
     background:
-      radial-gradient(120% 100% at 80% 0%, rgba(127, 216, 255, 0.42), transparent 55%),
-      linear-gradient(135deg, #04141d 0%, #0e4a63 55%, #2b93b8 100%);
+      radial-gradient(120% 100% at 80% 0%, rgba(129, 140, 248, 0.42), transparent 55%),
+      linear-gradient(135deg, #071024 0%, #1e3a8a 55%, #3b82f6 100%);
   }
   .cover-midnight_purple {
     background:
       radial-gradient(120% 100% at 20% 0%, rgba(196, 161, 255, 0.4), transparent 55%),
-      linear-gradient(135deg, #0d0718 0%, #3b1d63 58%, #7c4fc4 100%);
+      linear-gradient(135deg, #120726 0%, #4c1d95 58%, #8b5cf6 100%);
   }
   .cover-sunset_orange {
     background:
-      radial-gradient(120% 100% at 80% 0%, rgba(255, 179, 107, 0.48), transparent 55%),
-      linear-gradient(135deg, #1d0a05 0%, #7a2b12 55%, #e0662f 100%);
+      radial-gradient(120% 100% at 80% 0%, rgba(240, 171, 252, 0.48), transparent 55%),
+      linear-gradient(135deg, #2a0a22 0%, #9d2a7a 55%, #ec4899 100%);
   }
 
   .cover-veil {
     background:
-      linear-gradient(180deg, rgba(7, 18, 13, 0.05) 0%, rgba(7, 18, 13, 0.55) 62%, rgba(7, 18, 13, 0.92) 100%);
+      linear-gradient(180deg, rgba(7, 3, 20, 0.05) 0%, rgba(7, 3, 20, 0.55) 62%, rgba(7, 3, 20, 0.92) 100%);
   }
 
   /* ---------- Buttons (base, UI component adds variants) ---------- */
@@ -224,8 +255,8 @@ body {
   }
 
   /* ---------- Text helpers ---------- */
-  .text-gradient-lime {
-    background: linear-gradient(100deg, #eaf4ee 10%, #b6f36a 52%, #ffd08a 92%);
+  .text-gradient-cosmic {
+    background: linear-gradient(100deg, #f8fafc 8%, #a5b4fc 38%, #818cf8 60%, #e879f9 92%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -242,6 +273,85 @@ body {
   }
   .scrollbar-none::-webkit-scrollbar {
     display: none;
+  }
+
+  /* ---------- Landing depth: architectural grid, glows, echoes ---------- */
+  /* faint architectural grid so large sections read as built space, not paper */
+  .grid-veil {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image:
+      linear-gradient(to right, var(--arena-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--arena-line) 1px, transparent 1px);
+    background-size: 72px 72px;
+    -webkit-mask-image: radial-gradient(ellipse 78% 62% at 50% 0%, #000 8%, transparent 72%);
+    mask-image: radial-gradient(ellipse 78% 62% at 50% 0%, #000 8%, transparent 72%);
+  }
+
+  /* cosmic bloom sitting behind a section heading */
+  .section-glow {
+    position: absolute;
+    top: -3.5rem;
+    left: 50%;
+    width: min(720px, 92vw);
+    height: 15rem;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(217, 70, 239, 0.12),
+      rgba(139, 92, 246, 0.06) 46%,
+      transparent 72%
+    );
+  }
+
+  /* oversized ghost typography behind a section — pure depth, never content */
+  .display-echo {
+    position: absolute;
+    top: 0.75rem;
+    left: 50%;
+    z-index: 0;
+    max-width: 100%;
+    overflow: hidden;
+    transform: translateX(-50%);
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 11vw, 8.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    color: #b39ddb;
+    opacity: 0.04;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* thin glowing rule between sections */
+  .section-divider {
+    position: relative;
+    height: 1px;
+    border: 0;
+    background: linear-gradient(to right, transparent, #7c3aed, transparent);
+    box-shadow: 0 0 16px rgba(139, 92, 246, 0.5);
+  }
+  .section-divider::after {
+    content: "";
+    position: absolute;
+    inset: -1px 0;
+    background: linear-gradient(to right, transparent, rgba(217, 70, 239, 0.18), transparent);
+  }
+
+  /* luminous ring for the "how it works" timeline nodes */
+  .node-ring {
+    box-shadow:
+      0 0 0 1px rgba(129, 140, 248, 0.24),
+      0 0 28px -6px rgba(139, 92, 246, 0.6),
+      0 0 60px -18px rgba(217, 70, 239, 0.45);
+  }
+  .node-core {
+    background: radial-gradient(circle at 50% 40%, #18103a, #070314 72%);
   }
 }
 

@@ -1,0 +1,150 @@
+/* Deep-void hyperspace backdrop for the marketing hero (see
+   src/components/tesseract/*). The WebGL field paints itself; this file only
+   owns the void colour, the depth vignette and the reduced-motion note. */
+
+.tesseract-hero {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #0a0320; /* void — matches the scene background inside the canvas */
+  /* dissolve the void band into the arena backdrop at the hero's foot: the last
+     fifth of the hero fades to the section's own #070314, so the canvas never
+     ends on a hard horizontal line */
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 62%,
+    rgba(0, 0, 0, 0.55) 84%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 62%,
+    rgba(0, 0, 0, 0.55) 84%,
+    transparent 100%
+  );
+  /* the decorative lay must never swallow a click aimed at the copy or a CTA */
+  pointer-events: none;
+}
+
+.tesseract-field {
+  position: absolute;
+  inset: 0;
+}
+
+/* the canvas itself stays interactive: drag on the open field to orbit in 3D */
+.tesseract-field canvas {
+  display: block;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+/* deep-void vignette so the particle field sits in real depth */
+.tesseract-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(10, 3, 32, 0) 42%,
+    rgba(10, 3, 32, 0.2) 74%,
+    rgba(10, 3, 32, 0.62) 100%
+  );
+}
+
+/* the hero layout layer never swallows a click or a drag. `pointer-events` is
+   inherited, so the decorative layers sit inert while foreground regions opt
+   back in with `pointer-events-auto`; the canvas keeps its own pointer events
+   so a drag on the open field orbits the 4D core. */
+.hero-stage {
+  pointer-events: none;
+}
+
+/* seamless blend of the hero's foot into the page's #070314 */
+.hero-foot {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 5;
+  height: 30%;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 3, 20, 0) 0%,
+    rgba(7, 3, 20, 0.35) 38%,
+    rgba(7, 3, 20, 0.78) 74%,
+    #070314 100%
+  );
+}
+
+/* on-screen note while the field is calmed by the OS setting. Visibility is
+   CSS-driven on purpose: the element is always in the markup so the prerendered
+   HTML matches the client's first render (no hydration mismatch). */
+.tesseract-reduced-note {
+  position: absolute;
+  bottom: 18px;
+  left: 16px;
+  z-index: 10;
+  margin: 0;
+  color: #a5b4fc;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  pointer-events: none;
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tesseract-reduced-note {
+    display: block;
+  }
+}
+
+@media (min-width: 640px) {
+  .tesseract-reduced-note {
+    left: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tesseract-reduced-note {
+    left: 32px;
+  }
+}
+
+@media (max-width: 600px) {
+  .tesseract-hero {
+    /* shorter field on phones keeps the copy readable above the glow */
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 56%,
+      rgba(0, 0, 0, 0.5) 80%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 56%,
+      rgba(0, 0, 0, 0.5) 80%,
+      transparent 100%
+    );
+  }
+}
+
+/* accessible motion: nothing here animates on its own, and the field's
+   rotation / breathing / twinkle are calmed in JS as well */
+@media (prefers-reduced-motion: reduce) {
+  .tesseract-hero,
+  .tesseract-field,
+  .tesseract-field canvas,
+  .tesseract-reduced-note {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .tesseract-hero::after {
+    opacity: 0.9;
+  }
+}

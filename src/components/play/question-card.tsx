@@ -70,7 +70,7 @@ export function QuestionCard({
 
       <div className="surface mt-4 p-5">
         <div className="flex items-center justify-between text-xs text-mist-400">
-          <span className="mono-code text-lime-400/80">
+          <span className="mono-code text-flux-400/80">
             QUESTION {questionNumber}/{totalQuestions}
           </span>
           <span className="inline-flex items-center gap-2">
@@ -128,7 +128,7 @@ export function QuestionCard({
                       <div className="flex h-16 items-end justify-center">
                         <div
                           className={
-                            revealed && correctIndex === index ? "w-full rounded bg-lime-400/70" : "w-full rounded bg-arena-800"
+                            revealed && correctIndex === index ? "w-full rounded bg-flux-400/70" : "w-full rounded bg-arena-800"
                           }
                           style={{ height: `${(count / max) * 100}%`, minHeight: count > 0 ? 6 : 2 }}
                         />

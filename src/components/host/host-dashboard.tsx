@@ -19,10 +19,10 @@ import { CATEGORY_LABELS } from "@/lib/constants";
 import { truncate } from "@/lib/utils";
 import type { HostRoomSummary, Quiz, QuizVisibility } from "@/lib/types";
 
-const VISIBILITY_TONE: Record<QuizVisibility, "neutral" | "saffron" | "lime"> = {
+const VISIBILITY_TONE: Record<QuizVisibility, "neutral" | "saffron" | "flux"> = {
   draft: "neutral",
   unlisted: "saffron",
-  public: "lime",
+  public: "flux",
 };
 
 export interface HostDashboardProps {
@@ -79,7 +79,7 @@ export function HostDashboard({ quizzes, rooms }: HostDashboardProps) {
         </div>
         <Link
           href="/create"
-          className="btn-sheen inline-flex h-12 items-center gap-2 rounded-full bg-lime-400 px-6 text-sm font-semibold text-arena-950"
+          className="btn-sheen inline-flex h-12 items-center gap-2 rounded-full bg-gradient-flux px-6 text-sm font-semibold text-white shadow-glow-flux"
         >
           <Plus className="h-5 w-5" />
           New quiz
@@ -99,8 +99,8 @@ export function HostDashboard({ quizzes, rooms }: HostDashboardProps) {
               <li key={room.code} className="surface flex items-center justify-between rounded-card p-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="mono-code text-lg font-bold text-lime-400">{room.code}</span>
-                    <Badge tone="lime" dot>
+                    <span className="mono-code text-lg font-bold text-flux-400">{room.code}</span>
+                    <Badge tone="flux" dot>
                       {STATUS_LABELS[room.status]}
                     </Badge>
                   </div>
@@ -110,7 +110,7 @@ export function HostDashboard({ quizzes, rooms }: HostDashboardProps) {
                 </div>
                 <Link
                   href={`/host/${room.code}`}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-mist-100/20 px-4 text-sm text-mist-100 transition-colors hover:border-lime-400 hover:text-lime-400"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-mist-100/20 px-4 text-sm text-mist-100 transition-colors hover:border-flux-400 hover:text-flux-400"
                 >
                   <DoorOpen className="h-4 w-4" />
                   Open
@@ -132,7 +132,7 @@ export function HostDashboard({ quizzes, rooms }: HostDashboardProps) {
             <p className="text-sm text-mist-400">No quizzes yet. Build your first one.</p>
             <Link
               href="/create"
-              className="btn-sheen mt-4 inline-flex h-11 items-center rounded-full bg-lime-400 px-5 text-sm font-semibold text-arena-950"
+              className="btn-sheen mt-4 inline-flex h-11 items-center rounded-full bg-gradient-flux px-5 text-sm font-semibold text-white shadow-glow-flux"
             >
               <Plus className="h-4 w-4" />
               New quiz
@@ -205,7 +205,7 @@ export function HostDashboard({ quizzes, rooms }: HostDashboardProps) {
                   </Button>
                   <Link
                     href={`/edit/${quiz.id}`}
-                    className="inline-flex h-9 items-center rounded-full border border-mist-100/20 px-4 text-xs text-mist-100 transition-colors hover:border-lime-400 hover:text-lime-400"
+                    className="inline-flex h-9 items-center rounded-full border border-mist-100/20 px-4 text-xs text-mist-100 transition-colors hover:border-flux-400 hover:text-flux-400"
                   >
                     Edit
                   </Link>

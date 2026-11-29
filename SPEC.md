@@ -8,7 +8,7 @@
 | First event | "Sportify Kabaddi Championship" — 15-question live quiz during a Google Meet presentation |
 | Document version | 1.0.0 |
 | Status | Approved for implementation |
-| Stack | Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · Lucide React · Supabase (PostgreSQL, Realtime Presence + Broadcast) |
+| Stack | Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · Lucide React · React Three Fiber (three + drei + postprocessing) for the hero energy field · Supabase (PostgreSQL, Realtime Presence + Broadcast) |
 | Hosting | Vercel (app) · Supabase (database + realtime) |
 
 ---
@@ -2676,7 +2676,7 @@ export async function submitAnswer(input: {
 
 | Section | Content |
 |---|---|
-| Hero | Headline "The arena is live." Subcopy about zero-install quizzes. Primary CTA **Browse quizzes**, secondary **Host a quiz**. Animated court-line background (CSS, not canvas). |
+| Hero | Headline "The arena is live." Subcopy about zero-install quizzes. Primary CTA **Browse quizzes**, secondary **Host a quiz**. Animated court-line background (CSS) over a deep-void WebGL energy field (`TesseractHero` — four additive glow layers: hypersphere dust shell, curved edge ribbons + particle beads, vertex flares, bloom). Client-only canvas, paused when the hero scrolls out of view; rotation/breathing/twinkle calm down under `prefers-reduced-motion`. |
 | Live strip | If any room is active for a public quiz: "A room is open · Join with code XXXX". Server-rendered, 30 s revalidate. |
 | Featured quizzes | Up to 6 public quizzes, newest first, `QuizCard` grid. |
 | Categories | Five chips with counts: Kabaddi, Cricket, Football, Athletics, Fun Trivia. Links to `/quizzes?category=…`. |

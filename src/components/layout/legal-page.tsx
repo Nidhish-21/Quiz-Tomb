@@ -29,7 +29,7 @@ export function LegalPage({ title, intro, updated, children }: LegalPageProps) {
         <Container className="py-12 sm:py-16">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-mist-400 transition-colors hover:text-lime-400"
+            className="inline-flex items-center gap-1.5 text-sm text-mist-400 transition-colors hover:text-flux-400"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to home
@@ -77,7 +77,7 @@ export function LegalList({ items }: { items: ReactNode[] }) {
     <ul className="space-y-2">
       {items.map((item, index) => (
         <li key={index} className="flex gap-2.5">
-          <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-lime-400/70" />
+          <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-flux-400/70" />
           <span>{item}</span>
         </li>
       ))}
@@ -88,7 +88,7 @@ export function LegalList({ items }: { items: ReactNode[] }) {
 /** Mailto link styled to match the rest of the legal copy. */
 export function LegalContactLink({ children }: { children: ReactNode }) {
   return (
-    <a href="mailto:nidhishmaurya2@gmail.com" className="text-lime-400 hover:underline">
+    <a href="mailto:nidhishmaurya2@gmail.com" className="text-flux-400 hover:underline">
       {children}
     </a>
   );

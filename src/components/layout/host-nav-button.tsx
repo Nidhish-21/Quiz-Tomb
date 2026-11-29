@@ -46,7 +46,7 @@ export function HostNavButton({ className }: { className?: string }) {
       href={href}
       aria-label={label}
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border border-mist-100/20 px-4 py-2 text-sm text-mist-100 transition-colors hover:border-lime-400/60 hover:text-lime-400",
+        "inline-flex items-center gap-2 rounded-full border border-mist-100/20 px-4 py-2 text-sm text-mist-100 transition-colors hover:border-flux-400/60 hover:text-flux-400",
         className,
       )}
     >

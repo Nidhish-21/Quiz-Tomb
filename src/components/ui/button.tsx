@@ -3,11 +3,11 @@ import { cn } from "@/lib/utils";
 
 const variants = {
   primary:
-    "bg-lime-400 text-arena-950 hover:bg-lime-300 shadow-glow font-semibold",
+    "bg-gradient-flux text-white shadow-glow-flux hover:brightness-[1.08] font-semibold",
   secondary:
-    "surface-raised text-mist-100 hover:border-lime-400/70 hover:text-white",
+    "surface-raised text-mist-100 hover:border-flux-400/70 hover:text-white",
   outline:
-    "border border-mist-100/25 text-mist-100 hover:border-lime-400 hover:text-lime-400 bg-transparent",
+    "border border-mist-100/25 text-mist-100 hover:border-flux-400 hover:text-flux-400 bg-transparent",
   ghost: "text-mist-400 hover:text-mist-100 hover:bg-arena-800/60",
   danger: "bg-coral-500 text-white hover:bg-coral-400 font-semibold",
   saffron: "bg-saffron-500 text-arena-950 hover:bg-saffron-400 font-semibold",

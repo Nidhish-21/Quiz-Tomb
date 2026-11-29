@@ -80,7 +80,7 @@ export default async function QuizPage({ params }: { params: Promise<{ slug: str
                 {previews.map((question, index) => (
                   <li key={question.id} className="surface relative overflow-hidden rounded-card p-5">
                     <div className="flex items-start gap-3">
-                      <span className="mono-code mt-0.5 text-xs text-lime-400/70">
+                      <span className="mono-code mt-0.5 text-xs text-flux-400/70">
                         Q{index + 1}
                       </span>
                       <p className="text-base leading-relaxed text-mist-100">{question.prompt}</p>
@@ -100,7 +100,7 @@ export default async function QuizPage({ params }: { params: Promise<{ slug: str
                     </ul>
                     {/* veil over the whole card so nothing is gameable from the source */}
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-arena-950/10 backdrop-blur-[2px]">
-                      <span className="rounded-full border border-lime-400/40 bg-arena-950/80 px-3 py-1 text-xs font-medium text-lime-400">
+                      <span className="rounded-full border border-flux-400/40 bg-arena-950/80 px-3 py-1 text-xs font-medium text-flux-400">
                         Play to reveal
                       </span>
                     </div>
@@ -134,7 +134,7 @@ export default async function QuizPage({ params }: { params: Promise<{ slug: str
             <div className="mt-8 text-center">
               <Link
                 href="/quizzes"
-                className="inline-flex h-11 items-center rounded-full border border-mist-100/25 px-6 text-sm text-mist-100 transition-colors hover:border-lime-400 hover:text-lime-400"
+                className="inline-flex h-11 items-center rounded-full border border-mist-100/25 px-6 text-sm text-mist-100 transition-colors hover:border-flux-400 hover:text-flux-400"
               >
                 Browse all quizzes
               </Link>

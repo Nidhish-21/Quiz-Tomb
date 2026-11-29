@@ -34,7 +34,7 @@ export default function TermsPage() {
         <p>
           By signing in to or otherwise using Quiz Tomb — hosting, playing, or browsing — you agree
           to these terms and to our{" "}
-          <Link href="/privacy" className="text-lime-400 hover:underline">
+          <Link href="/privacy" className="text-flux-400 hover:underline">
             Privacy Policy
           </Link>
           . If you do not agree, do not use the service.
@@ -145,7 +145,7 @@ export default function TermsPage() {
         <p>
           Questions, reports or takedown requests: <LegalContactLink>nidhishmaurya2@gmail.com</LegalContactLink>.
           See also our{" "}
-          <Link href="/privacy" className="text-lime-400 hover:underline">
+          <Link href="/privacy" className="text-flux-400 hover:underline">
             Privacy Policy
           </Link>
           .

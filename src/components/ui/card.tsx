@@ -19,7 +19,7 @@ export function Card({
         variant === "raised" && "surface-raised",
         variant === "flat" && "rounded-card border border-mist-100/10 bg-arena-900/70",
         interactive &&
-          "transition-all duration-300 hover:-translate-y-1 hover:border-lime-400/40 hover:shadow-[0_30px_70px_-40px_rgba(182,243,106,0.35)]",
+          "transition-all duration-300 hover:-translate-y-1 hover:border-flux-400/40 hover:shadow-[0_30px_70px_-40px_rgba(167,139,250,0.55)]",
         "p-5 sm:p-6",
         className,
       )}

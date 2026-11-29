@@ -27,7 +27,7 @@ export function SiteFooter() {
               <li key={category.value}>
                 <Link
                   href={`/quizzes?category=${category.value}`}
-                  className="text-mist-400 transition-colors hover:text-lime-400"
+                  className="text-mist-400 transition-colors hover:text-flux-400"
                 >
                   {category.label}
                 </Link>
@@ -42,17 +42,17 @@ export function SiteFooter() {
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm">
             <li>
-              <Link href="/quizzes" className="text-mist-400 transition-colors hover:text-lime-400">
+              <Link href="/quizzes" className="text-mist-400 transition-colors hover:text-flux-400">
                 Browse quizzes
               </Link>
             </li>
             <li>
-              <Link href="/play" className="text-mist-400 transition-colors hover:text-lime-400">
+              <Link href="/play" className="text-mist-400 transition-colors hover:text-flux-400">
                 Join with a code
               </Link>
             </li>
             <li>
-              <Link href="/host/login" className="text-mist-400 transition-colors hover:text-lime-400">
+              <Link href="/host/login" className="text-mist-400 transition-colors hover:text-flux-400">
                 Host sign in
               </Link>
             </li>
@@ -78,12 +78,12 @@ export function SiteFooter() {
           <nav aria-label="Legal">
             <ul className="flex items-center gap-4">
               <li>
-                <Link href="/privacy" className="transition-colors hover:text-lime-400">
+                <Link href="/privacy" className="transition-colors hover:text-flux-400">
                   Privacy
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="transition-colors hover:text-lime-400">
+                <Link href="/terms" className="transition-colors hover:text-flux-400">
                   Terms
                 </Link>
               </li>

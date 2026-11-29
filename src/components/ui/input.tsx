@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 const fieldBase =
   "w-full rounded-2xl border border-mist-100/15 bg-arena-950/60 px-4 text-mist-100 " +
   "placeholder:text-mist-400/60 transition-colors duration-200 " +
-  "focus:border-lime-400/70 focus:outline-none focus:ring-2 focus:ring-lime-400/25 " +
+  "focus:border-flux-400/70 focus:outline-none focus:ring-2 focus:ring-flux-400/25 " +
   "disabled:opacity-50";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -129,7 +129,7 @@ export function Switch({ checked, onCheckedChange, label, className }: SwitchPro
       onClick={() => onCheckedChange(!checked)}
       className={cn(
         "relative h-7 w-12 rounded-full border transition-colors duration-200",
-        checked ? "border-lime-400/60 bg-lime-400/80" : "border-mist-100/20 bg-arena-950/70",
+        checked ? "border-flux-400/60 bg-flux-400/80" : "border-mist-100/20 bg-arena-950/70",
         className,
       )}
     >

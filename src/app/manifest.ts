@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Live multiplayer sports quizzes.",
     start_url: "/",
     display: "standalone",
-    background_color: "#07120d",
-    theme_color: "#07120d",
+    background_color: "#070314",
+    theme_color: "#070314",
     icons: [{ src: "/favicon.ico", sizes: "any", type: "image/x-icon" }],
   };
 }

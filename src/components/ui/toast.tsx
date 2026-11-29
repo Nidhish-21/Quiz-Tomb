@@ -28,7 +28,7 @@ interface ToastContextValue {
 const ToastContext = React.createContext<ToastContextValue | null>(null);
 
 const icons: Record<ToastTone, React.ReactNode> = {
-  success: <CircleCheck className="h-5 w-5 text-lime-400" />,
+  success: <CircleCheck className="h-5 w-5 text-flux-400" />,
   error: <CircleX className="h-5 w-5 text-coral-500" />,
   info: <Info className="h-5 w-5 text-mist-400" />,
   warning: <TriangleAlert className="h-5 w-5 text-saffron-500" />,

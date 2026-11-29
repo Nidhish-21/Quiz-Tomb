@@ -41,10 +41,10 @@ export function MeetInvite({ quizTitle, code, meetUrl }: MeetInviteProps) {
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <p className="text-xs tracking-[0.18em] text-mist-400 uppercase">Invite</p>
-          <p className="mono-code mt-2 truncate text-sm text-lime-400">{joinUrl}</p>
+          <p className="mono-code mt-2 truncate text-sm text-flux-400">{joinUrl}</p>
           {meetUrl ? <p className="mt-1 truncate text-xs text-mist-400/80">{meetUrl}</p> : null}
           <Button variant="secondary" size="sm" onClick={copy} className="mt-3">
-            {copied ? <Check className="h-4 w-4 text-lime-400" /> : <Copy className="h-4 w-4" />}
+            {copied ? <Check className="h-4 w-4 text-flux-400" /> : <Copy className="h-4 w-4" />}
             {copied ? "Copied!" : "Copy invite"}
           </Button>
         </div>

@@ -51,7 +51,7 @@ export function SiteHeader({ className }: { className?: string }) {
           ))}
           <Link
             href="/play"
-            className="ml-1 inline-flex items-center gap-2 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-arena-950 transition-transform hover:scale-[1.02]"
+            className="ml-1 inline-flex items-center gap-2 rounded-full bg-gradient-flux px-4 py-2 text-sm font-semibold text-white shadow-glow-flux transition-transform hover:scale-[1.02]"
           >
             <ScanLine className="h-4 w-4" />
             Join a room
@@ -64,7 +64,7 @@ export function SiteHeader({ className }: { className?: string }) {
           <Link
             href="/play"
             aria-label="Join a room"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-lime-400 text-arena-950 transition-transform active:scale-95"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-flux text-white shadow-glow-flux transition-transform active:scale-95"
           >
             <ScanLine className="h-5 w-5" />
           </Link>
@@ -85,7 +85,7 @@ function MobileMenu() {
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-mist-100/20 text-mist-100 transition-colors hover:border-lime-400/60 hover:text-lime-400"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-mist-100/20 text-mist-100 transition-colors hover:border-flux-400/60 hover:text-flux-400"
       >
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
@@ -101,7 +101,7 @@ function MobileMenu() {
               key={link.href}
               href={link.href}
               role="menuitem"
-              className="block rounded-xl px-3 py-2.5 text-sm text-mist-100 transition-colors hover:bg-arena-800/60 hover:text-lime-400"
+              className="block rounded-xl px-3 py-2.5 text-sm text-mist-100 transition-colors hover:bg-arena-800/60 hover:text-flux-400"
             >
               {link.label}
             </Link>

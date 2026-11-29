@@ -8,12 +8,12 @@ export const contentType = "image/png";
 export const alt = "Quiz Tomb quiz";
 
 const GRADIENTS: Record<CoverTheme, string> = {
-  court_green: "linear-gradient(135deg, #0c1f17 0%, #17482f 52%, #3f8a4f 100%)",
-  stadium_night: "linear-gradient(135deg, #07120d 0%, #123026 48%, #1f5570 100%)",
-  saffron_flare: "linear-gradient(135deg, #2a1206 0%, #8a3a12 55%, #ff8a3d 100%)",
-  ocean_blue: "linear-gradient(135deg, #04141d 0%, #0e4a63 55%, #2b93b8 100%)",
-  midnight_purple: "linear-gradient(135deg, #0d0718 0%, #3b1d63 58%, #7c4fc4 100%)",
-  sunset_orange: "linear-gradient(135deg, #1d0a05 0%, #7a2b12 55%, #e0662f 100%)",
+  court_green: "linear-gradient(135deg, #0a1030 0%, #22307a 52%, #6d5fd6 100%)",
+  stadium_night: "linear-gradient(135deg, #0a1030 0%, #152a5e 48%, #2b4c93 100%)",
+  saffron_flare: "linear-gradient(135deg, #2a0a30 0%, #7c1d9e 55%, #d946ef 100%)",
+  ocean_blue: "linear-gradient(135deg, #071024 0%, #1e3a8a 55%, #3b82f6 100%)",
+  midnight_purple: "linear-gradient(135deg, #120726 0%, #4c1d95 58%, #8b5cf6 100%)",
+  sunset_orange: "linear-gradient(135deg, #2a0a22 0%, #9d2a7a 55%, #ec4899 100%)",
 };
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
@@ -49,8 +49,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
               width: 44,
               height: 44,
               borderRadius: 22,
-              background: "#0c1f17",
-              border: "3px solid #b6f36a",
+              background: "#0e0a24",
+              border: "3px solid #a5b4fc",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -61,7 +61,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                 width: 15,
                 height: 15,
                 borderRadius: 999,
-                border: "3px solid #b6f36a",
+                border: "3px solid #a5b4fc",
               }}
             />
           </div>

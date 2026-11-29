@@ -17,7 +17,7 @@ export interface PodiumProps {
   onClose: () => void;
 }
 
-const MEDAL_CLASSES = ["text-saffron-500", "text-mist-100", "text-[#e0884a]"];
+const MEDAL_CLASSES = ["text-[#fbbf24]", "text-[#cbd5e1]", "text-[#d99a5b]"];
 const HEIGHTS = ["h-28", "h-36", "h-20"];
 
 export function Podium({ podium, leaderboard, totalQuestions, participantCount, busy, onClose }: PodiumProps) {
@@ -38,7 +38,7 @@ export function Podium({ podium, leaderboard, totalQuestions, participantCount, 
             className="confetti-piece"
             style={{
               left: `${(index * 89) % 100}%`,
-              background: index % 3 === 0 ? "#b6f36a" : index % 3 === 1 ? "#ff8a3d" : "#eaf4ee",
+              background: index % 3 === 0 ? "#fbbf24" : index % 3 === 1 ? "#cbd5e1" : "#f8fafc",
               animationDelay: `${(index % 6) * 0.3}s`,
             }}
           />
@@ -46,7 +46,7 @@ export function Podium({ podium, leaderboard, totalQuestions, participantCount, 
       </div>
 
       <div className="relative">
-        <p className="mono-code text-sm tracking-[0.3em] text-lime-400/80">FINAL PODIUM</p>
+        <p className="mono-code text-sm tracking-[0.3em] text-flux-400/80">FINAL PODIUM</p>
         <p className="mt-2 text-sm text-mist-400">
           {participantCount} {participantCount === 1 ? "player" : "players"} · {totalQuestions} questions
         </p>
@@ -71,11 +71,11 @@ export function Podium({ podium, leaderboard, totalQuestions, participantCount, 
                 <p className="mt-1 line-clamp-1 max-w-full text-sm font-medium text-mist-100">
                   {entry?.name ?? "—"}
                 </p>
-                <p className="font-display text-lg text-lime-400">{entry ? formatScore(entry.score) : "0"}</p>
+                <p className="font-display text-lg text-flux-400">{entry ? formatScore(entry.score) : "0"}</p>
                 <motion.div
                   className={cn(
                     "mt-2 w-full rounded-t-xl",
-                    place === 1 ? "bg-lime-400/30" : "bg-arena-800/70",
+                    place === 1 ? "bg-flux-400/30" : "bg-arena-800/70",
                     HEIGHTS[position],
                   )}
                   initial={reduced ? false : { scaleY: 0 }}

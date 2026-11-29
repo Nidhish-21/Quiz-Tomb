@@ -17,8 +17,8 @@ export default function Image() {
           justifyContent: "space-between",
           padding: "72px",
           background:
-            "radial-gradient(120% 120% at 12% 0%, rgba(182,243,106,0.30), transparent 55%), radial-gradient(120% 120% at 92% 8%, rgba(255,138,61,0.24), transparent 58%), #07120d",
-          color: "#eaf4ee",
+            "radial-gradient(120% 120% at 12% 0%, rgba(217,70,239,0.28), transparent 55%), radial-gradient(120% 120% at 92% 8%, rgba(139,92,246,0.26), transparent 58%), #070314",
+          color: "#f8fafc",
           fontFamily: "sans-serif",
         }}
       >
@@ -28,8 +28,8 @@ export default function Image() {
               width: 52,
               height: 52,
               borderRadius: 26,
-              background: "#0c1f17",
-              border: "3px solid #b6f36a",
+              background: "#0e0a24",
+              border: "3px solid #a5b4fc",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -40,7 +40,7 @@ export default function Image() {
                 width: 18,
                 height: 18,
                 borderRadius: 999,
-                border: "3px solid #b6f36a",
+                border: "3px solid #a5b4fc",
               }}
             />
           </div>
@@ -51,12 +51,12 @@ export default function Image() {
           <div style={{ fontSize: 80, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2 }}>
             The tomb is open.
           </div>
-          <div style={{ fontSize: 34, color: "#9db3a8", maxWidth: 880 }}>
+          <div style={{ fontSize: 34, color: "#94a3b8", maxWidth: 880 }}>
             Live multiplayer quizzes. One link joins every device in the room.
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: 16, fontSize: 26, color: "#9db3a8" }}>
+        <div style={{ display: "flex", gap: 16, fontSize: 26, color: "#94a3b8" }}>
           <span>Kabaddi</span>
           <span>·</span>
           <span>Cricket</span>

@@ -32,7 +32,7 @@ export function VisibilityPicker({ value, onChange, disabled }: VisibilityPicker
               onClick={() => onChange(option.value)}
               className={cn(
                 "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
-                selected ? "bg-lime-400 text-arena-950" : "text-mist-400 hover:text-mist-100",
+                selected ? "bg-gradient-flux text-white shadow-glow-flux" : "text-mist-400 hover:text-mist-100",
                 disabled && "cursor-not-allowed opacity-60",
               )}
             >

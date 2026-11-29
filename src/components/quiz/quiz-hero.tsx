@@ -25,7 +25,7 @@ export function QuizHero({ quiz, totalSeconds = 0 }: QuizHeroProps) {
 
       <div className="relative p-6 sm:p-10">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="lime">{CATEGORY_LABELS[quiz.category]}</Badge>
+          <Badge tone="flux">{CATEGORY_LABELS[quiz.category]}</Badge>
           {quiz.visibility === "unlisted" ? <Badge tone="neutral">Unlisted</Badge> : null}
           <Badge tone="neutral" className="bg-arena-950/60">
             <Radio className="h-3 w-3" />

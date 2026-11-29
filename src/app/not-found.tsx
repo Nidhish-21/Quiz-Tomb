@@ -10,7 +10,7 @@ export default function NotFound() {
         <div className="mx-auto flex justify-center">
           <QuizTombMark className="h-14 w-14" />
         </div>
-        <p className="mono-code mt-6 text-sm tracking-[0.3em] text-lime-400/80">ERROR 404</p>
+        <p className="mono-code mt-6 text-sm tracking-[0.3em] text-flux-400/80">ERROR 404</p>
         <h1 className="font-display mt-3 text-4xl font-semibold sm:text-5xl">
           This page left the court.
         </h1>
@@ -20,13 +20,13 @@ export default function NotFound() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
-            className="btn-sheen inline-flex h-11 items-center rounded-full bg-lime-400 px-6 text-sm font-semibold text-arena-950"
+            className="btn-sheen inline-flex h-11 items-center rounded-full bg-gradient-flux px-6 text-sm font-semibold text-white shadow-glow-flux"
           >
             Back to home
           </Link>
           <Link
             href="/quizzes"
-            className="inline-flex h-11 items-center rounded-full border border-mist-100/25 px-6 text-sm text-mist-100 transition-colors hover:border-lime-400 hover:text-lime-400"
+            className="inline-flex h-11 items-center rounded-full border border-mist-100/25 px-6 text-sm text-mist-100 transition-colors hover:border-flux-400 hover:text-flux-400"
           >
             Browse quizzes
           </Link>

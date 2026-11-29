@@ -269,7 +269,7 @@ export function QuizForm({ mode, quiz, initialQuestions }: QuizFormProps) {
             {mode === "create" ? "Build a quiz" : (quiz?.title ?? "Edit quiz")}
           </h1>
         </div>
-        <Link href="/host" className="text-sm text-mist-400 transition-colors hover:text-lime-400">
+        <Link href="/host" className="text-sm text-mist-400 transition-colors hover:text-flux-400">
           ← Dashboard
         </Link>
       </header>
@@ -342,7 +342,7 @@ export function QuizForm({ mode, quiz, initialQuestions }: QuizFormProps) {
             rows={3}
             className={cn(
               "mt-1.5 w-full rounded-2xl border border-mist-100/15 bg-arena-950/60 px-4 py-3 leading-relaxed text-mist-100",
-              "placeholder:text-mist-400/60 focus:border-lime-400/70 focus:outline-none",
+              "placeholder:text-mist-400/60 focus:border-flux-400/70 focus:outline-none",
             )}
           />
         </div>
@@ -507,7 +507,7 @@ export function QuizForm({ mode, quiz, initialQuestions }: QuizFormProps) {
               {quiz && quiz.visibility !== "draft" ? (
                 <Link
                   href={`/quizzes/${quiz.slug}`}
-                  className="inline-flex h-11 items-center rounded-full border border-mist-100/20 px-5 text-sm text-mist-100 transition-colors hover:border-lime-400 hover:text-lime-400"
+                  className="inline-flex h-11 items-center rounded-full border border-mist-100/20 px-5 text-sm text-mist-100 transition-colors hover:border-flux-400 hover:text-flux-400"
                 >
                   Preview page
                 </Link>

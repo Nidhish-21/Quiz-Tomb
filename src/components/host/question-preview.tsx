@@ -43,7 +43,7 @@ export function QuestionPreview({
   return (
     <div className="surface rounded-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-mist-400">
-        <span className="mono-code text-lime-400/80">
+        <span className="mono-code text-flux-400/80">
           QUESTION {questionNumber}/{totalQuestions}
         </span>
         <span className="flex items-center gap-3">
@@ -67,7 +67,7 @@ export function QuestionPreview({
         <div className="mt-4 flex items-center gap-3">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-arena-950/80">
             <div
-              className="h-full rounded-full bg-lime-400 transition-[width] duration-500"
+              className="h-full rounded-full bg-flux-400 transition-[width] duration-500"
               style={{ width: `${participants > 0 ? (answered / participants) * 100 : 0}%` }}
             />
           </div>
@@ -78,7 +78,7 @@ export function QuestionPreview({
       ) : (
         <div className="mt-4 space-y-3">
           <div className="flex items-center gap-2">
-            <Badge tone="lime">
+            <Badge tone="flux">
               Answer: {String.fromCharCode(65 + (correctIndex ?? 0))}
             </Badge>
             <span className="text-sm text-mist-100">{options[correctIndex ?? 0]}</span>

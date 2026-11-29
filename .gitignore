@@ -43,3 +43,8 @@ next-env.d.ts
 # Playwright MCP audit artifacts
 .playwright-mcp/
 mobile-quizzes-overflow.png
+graphify-out/
+.venv/
+.planning/
+.opencode/
+opencode.json

@@ -41,9 +41,9 @@ export function JoinForm({
       className="surface w-full max-w-md p-6"
     >
       <div className="flex items-center gap-2 text-xs text-mist-400">
-        <ScanLine className="h-4 w-4 text-lime-400" />
+        <ScanLine className="h-4 w-4 text-flux-400" />
         <span>{CATEGORY_LABELS[category]}</span>
-        <span className="mono-code ml-auto rounded-lg bg-arena-950/70 px-2 py-1 text-lime-400">
+        <span className="mono-code ml-auto rounded-lg bg-arena-950/70 px-2 py-1 text-flux-400">
           {code}
         </span>
       </div>

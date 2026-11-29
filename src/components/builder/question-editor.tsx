@@ -113,7 +113,7 @@ export function QuestionEditor({ initial, index, busy, onCancel, onSave }: Quest
             className="mt-1.5"
           />
           {image ? (
-            <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-lime-400">
+            <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-flux-400">
               <ImageIcon className="h-3.5 w-3.5" /> Image will render on the question.
             </p>
           ) : draft.imageUrl ? (
@@ -134,8 +134,8 @@ export function QuestionEditor({ initial, index, busy, onCancel, onSave }: Quest
                   className={cn(
                     "mono-code flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-sm font-semibold transition-colors",
                     draft.correctIndex === position
-                      ? "border-lime-400 bg-lime-400/20 text-lime-400"
-                      : "border-mist-100/20 text-mist-400 hover:border-lime-400/60",
+                      ? "border-flux-400 bg-flux-400/20 text-flux-400"
+                      : "border-mist-100/20 text-mist-400 hover:border-flux-400/60",
                   )}
                 >
                   {LIMITS.optionLabels[position]}
@@ -152,7 +152,7 @@ export function QuestionEditor({ initial, index, busy, onCancel, onSave }: Quest
           </div>
           <p className="mt-1 text-xs text-mist-400">
             Tap a letter to mark the correct answer. Currently{" "}
-            <span className="text-lime-400">{LIMITS.optionLabels[draft.correctIndex]}</span>.
+            <span className="text-flux-400">{LIMITS.optionLabels[draft.correctIndex]}</span>.
           </p>
         </div>
 
@@ -185,7 +185,7 @@ export function QuestionEditor({ initial, index, busy, onCancel, onSave }: Quest
               onChange={(event) =>
                 setDraft((current) => ({ ...current, timerSeconds: Number(event.target.value) }))
               }
-              className="mt-3 w-full accent-lime-400"
+              className="mt-3 w-full accent-flux-400"
             />
           </div>
           <div>

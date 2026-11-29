@@ -230,7 +230,7 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
         </p>
         <Link
           href="/play"
-          className="btn-sheen mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-lime-400 px-6 text-sm font-semibold text-arena-950"
+          className="btn-sheen mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-gradient-flux px-6 text-sm font-semibold text-white shadow-glow-flux"
         >
           <ArrowLeft className="h-4 w-4" />
           Join another room
@@ -313,7 +313,7 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
                   exit={reduced ? { opacity: 0 } : { opacity: 0, y: -56, scale: 0.95 }}
                   transition={{ duration: reduced ? 0.15 : 0.95, ease: [0.16, 1, 0.3, 1] }}
                   onAnimationComplete={() => setPointsPopup(null)}
-                  className="mono-code absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-lg font-bold text-lime-400 drop-shadow-[0_2px_10px_rgba(182,243,106,0.45)]"
+                  className="mono-code absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-lg font-bold text-flux-400 drop-shadow-[0_2px_10px_rgba(232,121,249,0.5)]"
                 >
                   +{formatScore(pointsPopup.points)}
                 </motion.span>
@@ -353,7 +353,7 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
                 feedback={feedback}
                 onSelect={() => undefined}
                 timer={
-                  <p className="mono-code text-xs tracking-[0.28em] text-lime-400/80">
+                  <p className="mono-code text-xs tracking-[0.28em] text-flux-400/80">
                     {status === "leaderboard" ? "LEADERBOARD" : "REVEAL"} ·{" "}
                     {snapshot!.room.currentQuestionIndex + 1}/{snapshot!.room.totalQuestions}
                   </p>
@@ -415,7 +415,7 @@ function PlayerScoreBar({ score, rank, participantCount }: { score: number; rank
     <div className="surface mt-4 flex items-center justify-between rounded-card px-5 py-4">
       <div>
         <p className="text-xs tracking-[0.18em] text-mist-400 uppercase">Score</p>
-        <p className="font-display text-2xl font-semibold text-lime-400">{formatScore(score)}</p>
+        <p className="font-display text-2xl font-semibold text-flux-400">{formatScore(score)}</p>
       </div>
       <p className="text-sm text-mist-400">
         You&apos;re <span className="font-semibold text-mist-100">{rank > 0 ? ordinal(rank) : "—"}</span>
@@ -454,13 +454,13 @@ function LeaderboardList({
               }
               className={cn(
                 "relative flex items-center justify-between overflow-hidden rounded-xl px-3 py-2 text-sm",
-                isMe ? "bg-lime-400/10 text-lime-400" : "text-mist-400",
+                isMe ? "bg-flux-400/10 text-flux-400" : "text-mist-400",
               )}
             >
               {/* Rank bar: width animates as scores move. */}
               <motion.span
                 aria-hidden
-                className={cn("absolute inset-y-0 left-0 rounded-xl", isMe ? "bg-lime-400/15" : "bg-mist-100/5")}
+                className={cn("absolute inset-y-0 left-0 rounded-xl", isMe ? "bg-flux-400/15" : "bg-mist-100/5")}
                 initial={false}
                 animate={{ width: `${(entry.score / topScore) * 100}%` }}
                 transition={reduced ? { duration: 0.001 } : { duration: 0.45, ease: [0.16, 1, 0.3, 1] }}

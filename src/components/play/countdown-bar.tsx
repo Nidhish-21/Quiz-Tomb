@@ -10,7 +10,7 @@ export interface CountdownBarProps {
 export function CountdownBar({ remainingMs, totalMs }: CountdownBarProps) {
   const seconds = Math.ceil(remainingMs / 1000);
   const fraction = totalMs > 0 ? Math.max(0, Math.min(1, remainingMs / totalMs)) : 0;
-  const color = seconds <= 5 ? "bg-coral-500" : seconds <= 10 ? "bg-saffron-500" : "bg-lime-400";
+  const color = seconds <= 5 ? "bg-coral-500" : seconds <= 10 ? "bg-saffron-500" : "bg-flux-400";
 
   return (
     <div className="relative">
@@ -24,7 +24,7 @@ export function CountdownBar({ remainingMs, totalMs }: CountdownBarProps) {
         aria-hidden
         className={cn(
           "mono-code absolute -top-1 right-0 text-xs font-semibold tabular-nums",
-          seconds <= 5 ? "text-coral-500" : seconds <= 10 ? "text-saffron-500" : "text-lime-400",
+          seconds <= 5 ? "text-coral-500" : seconds <= 10 ? "text-saffron-500" : "text-flux-400",
         )}
       >
         {seconds}s

@@ -14,7 +14,7 @@ export interface FinalPodiumProps {
   onPlayAgain: () => void;
 }
 
-const MEDALS = ["text-saffron-500", "text-mist-100", "text-[#e0884a]"];
+const MEDALS = ["text-[#fbbf24]", "text-[#cbd5e1]", "text-[#d99a5b]"];
 
 export function FinalPodium({ podium, leaderboard, me, onPlayAgain }: FinalPodiumProps) {
   const reduced = useReducedMotion();
@@ -36,7 +36,7 @@ export function FinalPodium({ podium, leaderboard, me, onPlayAgain }: FinalPodiu
             className="confetti-piece"
             style={{
               left: `${(index * 97) % 100}%`,
-              background: index % 3 === 0 ? "#b6f36a" : index % 3 === 1 ? "#ff8a3d" : "#eaf4ee",
+              background: index % 3 === 0 ? "#fbbf24" : index % 3 === 1 ? "#cbd5e1" : "#f8fafc",
               animationDelay: `${(index % 6) * 0.35}s`,
             }}
           />
@@ -44,7 +44,7 @@ export function FinalPodium({ podium, leaderboard, me, onPlayAgain }: FinalPodiu
       </div>
 
       <div className="relative text-center">
-        <p className="mono-code text-sm tracking-[0.3em] text-lime-400/80">FINAL PODIUM</p>
+        <p className="mono-code text-sm tracking-[0.3em] text-flux-400/80">FINAL PODIUM</p>
         <h2 className="font-display mt-2 text-3xl">Great game!</h2>
 
         <div className="mt-8 flex items-end justify-center gap-3 sm:gap-5">
@@ -71,7 +71,7 @@ export function FinalPodium({ podium, leaderboard, me, onPlayAgain }: FinalPodiu
                 <motion.div
                   className={cn(
                     "mt-2 w-full rounded-t-xl border border-mist-100/15",
-                    place === 1 ? "bg-lime-400/25" : "bg-arena-800/70",
+                    place === 1 ? "bg-flux-400/25" : "bg-arena-800/70",
                     heights[position],
                   )}
                   initial={reduced ? false : { scaleY: 0 }}
@@ -91,7 +91,7 @@ export function FinalPodium({ podium, leaderboard, me, onPlayAgain }: FinalPodiu
         {me ? (
           <p className="mt-6 text-sm text-mist-400">
             You finished <span className="font-semibold text-mist-100">{ordinal(me.rank)}</span> with{" "}
-            <span className="font-semibold text-lime-400">{formatScore(me.score)}</span> points.
+            <span className="font-semibold text-flux-400">{formatScore(me.score)}</span> points.
           </p>
         ) : null}
 
@@ -112,7 +112,7 @@ export function FinalPodium({ podium, leaderboard, me, onPlayAgain }: FinalPodiu
                   }
                   className={cn(
                     "flex items-center justify-between rounded-xl px-3 py-2 text-sm",
-                    me && entry.name === me.displayName ? "bg-lime-400/10 text-lime-400" : "text-mist-400",
+                    me && entry.name === me.displayName ? "bg-flux-400/10 text-flux-400" : "text-mist-400",
                   )}
                 >
                   <span className="flex items-center gap-2">
@@ -129,7 +129,7 @@ export function FinalPodium({ podium, leaderboard, me, onPlayAgain }: FinalPodiu
         <button
           type="button"
           onClick={onPlayAgain}
-          className="btn-sheen mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-lime-400 px-6 text-sm font-semibold text-arena-950"
+          className="btn-sheen mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-gradient-flux px-6 text-sm font-semibold text-white shadow-glow-flux"
         >
           <RotateCcw className="h-4 w-4" />
           Play again

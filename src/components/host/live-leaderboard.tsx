@@ -20,7 +20,7 @@ export function LiveLeaderboard({ leaderboard, moverName }: LiveLeaderboardProps
   return (
     <div className="surface rounded-card p-5">
       <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-mist-100">
-        <span className="text-lime-400">★</span> Leaderboard
+        <span className="text-flux-400">★</span> Leaderboard
       </h3>
       <ol className="mt-4 space-y-1.5">
         {leaderboard.map((entry) => {

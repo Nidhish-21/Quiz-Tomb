@@ -12,7 +12,7 @@ export function QuizGrid({ quizzes }: { quizzes: Quiz[] }) {
         </p>
         <Link
           href="/quizzes"
-          className="mt-6 inline-flex rounded-full bg-lime-400 px-5 py-2.5 text-sm font-semibold text-arena-950"
+          className="mt-6 inline-flex rounded-full bg-gradient-flux px-5 py-2.5 text-sm font-semibold text-white shadow-glow-flux"
         >
           See all quizzes
         </Link>

@@ -22,10 +22,10 @@ export function LobbyRoster({ players, trueCount }: LobbyRosterProps) {
     <div className="surface rounded-card p-5">
       <div className="flex items-center justify-between">
         <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-mist-100">
-          <Users className="h-4 w-4 text-lime-400" />
+          <Users className="h-4 w-4 text-flux-400" />
           Players
         </h3>
-        <span className="mono-code rounded-full bg-arena-950/70 px-3 py-1 text-sm text-lime-400">
+        <span className="mono-code rounded-full bg-arena-950/70 px-3 py-1 text-sm text-flux-400">
           {trueCount}
         </span>
       </div>
@@ -51,7 +51,7 @@ export function LobbyRoster({ players, trueCount }: LobbyRosterProps) {
                 }
                 className="flex items-center gap-3 rounded-xl border border-mist-100/10 bg-arena-950/40 px-3 py-2"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lime-400/15 text-xs font-semibold text-lime-400">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-flux-400/15 text-xs font-semibold text-flux-400">
                   {initials(player.name ?? "?")}
                 </span>
                 <span className="truncate text-sm text-mist-100">{player.name ?? "Player"}</span>

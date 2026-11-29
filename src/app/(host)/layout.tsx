@@ -23,7 +23,7 @@ export default function HostLayout({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <div className="flex items-center gap-3">
-            <Link href="/" className="text-xs text-mist-400 transition-colors hover:text-lime-400">
+            <Link href="/" className="text-xs text-mist-400 transition-colors hover:text-flux-400">
               Exit to site
             </Link>
             <SignOutButton className="px-3 py-1.5 text-xs" />
