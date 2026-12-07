@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -18,10 +18,17 @@ export function inviteText(quizTitle: string, joinUrl: string, code: string, mee
   return lines.join("\n");
 }
 
+// `window.location.origin` only exists in the browser. `useSyncExternalStore`
+// lets the server snapshot stay empty (matching the HTML Next.js renders) and
+// swaps in the real origin after hydration — no mismatch, no setState-in-effect.
+const subscribeToOrigin = () => () => {};
+const getBrowserOrigin = () => window.location.origin;
+const getServerOrigin = () => "";
+
 /** Invite card: copy-to-clipboard text plus a QR of the join URL (SPEC §11.9 / §13 contract). */
 export function MeetInvite({ quizTitle, code, meetUrl }: MeetInviteProps) {
   const [copied, setCopied] = useState(false);
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = useSyncExternalStore(subscribeToOrigin, getBrowserOrigin, getServerOrigin);
   const joinUrl = `${origin}/play/${code}`;
   const text = useMemo(() => inviteText(quizTitle, joinUrl, code, meetUrl), [quizTitle, joinUrl, code, meetUrl]);
   const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(joinUrl)}`;
