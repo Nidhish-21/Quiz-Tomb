@@ -1,4 +1,4 @@
-# Sportify Arena
+# Quiz Tomb
 
 A reusable, SEO-friendly, real-time multiplayer live quiz platform. A host opens a quiz, creates a room, shares one link, and players compete live on their own phones — zero install, zero login.
 
