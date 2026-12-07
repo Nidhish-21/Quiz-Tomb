@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { ToastProvider, Toaster } from "@/components/ui/toast";
+import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import { homeJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import "./globals.css";
@@ -73,7 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Skip to content
           </a>
           <JsonLd data={homeJsonLd()} />
-          {children}
+          <SmoothScrollProvider>{children}</SmoothScrollProvider>
           <Toaster />
         </ToastProvider>
       </body>
