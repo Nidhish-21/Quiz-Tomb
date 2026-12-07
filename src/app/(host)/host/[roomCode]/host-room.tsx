@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Settings2, Wifi, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { useHostRoom } from "@/hooks/use-host-room";
+import { useAutoAdvance } from "@/hooks/use-auto-advance";
 import { useRoomChannel } from "@/hooks/use-room-channel";
 import { useCountdown } from "@/hooks/use-countdown";
 import {
@@ -118,25 +119,16 @@ export function HostRoom({ code, initialSnapshot, quiz, meetUrl }: HostRoomProps
   const { connected } = useRoomChannel({ code, role: "host", onEvent });
 
   // Ticks are needed even if every player's tab is asleep; the host drives the
-  // clock too. Players tick in parallel, so a dropped tick is harmless.
-  useEffect(() => {
-    if (!room.autoAdvance) return;
-    if (room.status !== "question" && room.status !== "reveal") return;
-
-    let active = true;
-    const run = async () => {
-      if (document.visibilityState === "hidden") return;
+  // clock too. useAutoAdvance sleeps until `tick_room` is actually due instead
+  // of polling every 3 s, so the transition lands as the timer ends.
+  useAutoAdvance(
+    room.autoAdvance && (room.status === "question" || room.status === "reveal"),
+    pacing,
+    async () => {
       const result = await tickRoom(code);
-      if (!active || !result.ok) return;
-      if (result.data.changed) await refresh();
-    };
-    void run();
-    const id = window.setInterval(() => void run(), POLLING.tickMs);
-    return () => {
-      active = false;
-      window.clearInterval(id);
-    };
-  }, [code, refresh, room.autoAdvance, room.status]);
+      if (result.ok && result.data.changed) await refresh();
+    },
+  );
 
   // ---------- Roster (DB-backed, kickable) ----------
   useEffect(() => {

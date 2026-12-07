@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { getHostIdentity } from "@/lib/auth";
+import { sanitizeMeetUrl } from "@/lib/constants";
 import { isRoomOwnedBy } from "@/lib/ownership";
 import { getHostRoomData } from "@/lib/queries/rooms";
 import { HostRoom } from "./host-room";
@@ -28,7 +29,7 @@ export default async function HostRoomPage({
       code={data.snapshot.room.code}
       initialSnapshot={data.snapshot}
       quiz={data.quiz}
-      meetUrl={process.env.NEXT_PUBLIC_MEET_URL || undefined}
+      meetUrl={sanitizeMeetUrl(process.env.NEXT_PUBLIC_MEET_URL)}
     />
   );
 }

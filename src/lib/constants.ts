@@ -89,6 +89,16 @@ export const LIMITS = {
 /** Default gap between questions when auto-advancing (seconds). */
 export const DEFAULT_INTER_QUESTION_SECONDS = 5;
 
+// `NEXT_PUBLIC_MEET_URL` in `.env.example` is a documented placeholder. If it
+// reaches production unchanged, never show or copy it as a real meeting link.
+const MEET_PLACEHOLDER = /meet\.google\.com\/xxx-xxxx-xxx/i;
+
+export function sanitizeMeetUrl(value: string | undefined | null): string | undefined {
+  const url = value?.trim();
+  if (!url || MEET_PLACEHOLDER.test(url)) return undefined;
+  return url;
+}
+
 export const ROOM_CODE_PATTERN = /^[0-9]{6}$/;
 
 /** Short-lived cookie holding where to land after the Google round-trip. */

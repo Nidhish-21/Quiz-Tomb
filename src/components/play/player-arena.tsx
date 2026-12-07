@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { usePlayerSession } from "@/hooks/use-player-session";
+import { useAutoAdvance } from "@/hooks/use-auto-advance";
 import { useRoomChannel } from "@/hooks/use-room-channel";
 import { useServerClock } from "@/hooks/use-server-clock";
 import { useCountdown } from "@/hooks/use-countdown";
@@ -225,27 +226,7 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
     return () => window.clearInterval(id);
   }, [entered, connected, kicked, fetchSnapshot]);
 
-  // Auto-advance: every player helps drive the room clock while it's their turn.
-  // The server locks the row and rate-limits to one transition per second/room.
-  useEffect(() => {
-    if (!entered || kicked) return;
-    if (!snapshot?.room.autoAdvance) return;
-    if (status !== "question" && status !== "reveal") return;
-
-    let active = true;
-    const run = async () => {
-      if (document.visibilityState === "hidden") return;
-      const result = await tickRoom(code);
-      if (!active || !result.ok) return;
-      if (result.data.changed) await fetchSnapshot();
-    };
-    void run();
-    const id = window.setInterval(() => void run(), POLLING.tickMs);
-    return () => {
-      active = false;
-      window.clearInterval(id);
-    };
-  }, [code, entered, kicked, fetchSnapshot, snapshot?.room.autoAdvance, status]);
+  // Auto-advance is driven below by useAutoAdvance once `pacing` is known.
 
   // Reset per-question transient state whenever the live question changes.
   useEffect(() => {
@@ -273,6 +254,18 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
       interQuestionSeconds: room.interQuestionSeconds,
     });
   }, [snapshot?.room, question?.endsAt]);
+
+  // Drive the room clock: sleep until `tick_room` is due, then tick once.
+  // Every player helps, and the RPC locks the row + rate-limits to 1/s.
+  useAutoAdvance(
+    Boolean(entered && !kicked && snapshot?.room.autoAdvance) &&
+      (status === "question" || status === "reveal"),
+    pacing,
+    async () => {
+      const result = await tickRoom(code);
+      if (result.ok && result.data.changed) await fetchSnapshot();
+    },
+  );
 
   const { remainingSeconds: pacingSeconds } = useCountdown(pacing?.at ?? null, offsetMs);
   const autoWaitLabel =

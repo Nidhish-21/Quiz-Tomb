@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { sanitizeMeetUrl } from "@/lib/constants";
 
 export interface MeetInviteProps {
   quizTitle: string;
@@ -14,7 +15,8 @@ export interface MeetInviteProps {
 
 export function inviteText(quizTitle: string, joinUrl: string, code: string, meetUrl?: string): string {
   const lines = [`🎯 Quiz Tomb — ${quizTitle}`, `Join: ${joinUrl}`, `Code: ${code}`];
-  if (meetUrl) lines.push(meetUrl);
+  const meet = sanitizeMeetUrl(meetUrl);
+  if (meet) lines.push(meet);
   return lines.join("\n");
 }
 
@@ -30,7 +32,11 @@ export function MeetInvite({ quizTitle, code, meetUrl }: MeetInviteProps) {
   const [copied, setCopied] = useState(false);
   const origin = useSyncExternalStore(subscribeToOrigin, getBrowserOrigin, getServerOrigin);
   const joinUrl = `${origin}/play/${code}`;
-  const text = useMemo(() => inviteText(quizTitle, joinUrl, code, meetUrl), [quizTitle, joinUrl, code, meetUrl]);
+  const shareableMeetUrl = sanitizeMeetUrl(meetUrl);
+  const text = useMemo(
+    () => inviteText(quizTitle, joinUrl, code, shareableMeetUrl),
+    [quizTitle, joinUrl, code, shareableMeetUrl],
+  );
   const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(joinUrl)}`;
 
   async function copy() {
@@ -49,7 +55,9 @@ export function MeetInvite({ quizTitle, code, meetUrl }: MeetInviteProps) {
         <div className="min-w-0 flex-1">
           <p className="text-xs tracking-[0.18em] text-mist-400 uppercase">Invite</p>
           <p className="mono-code mt-2 truncate text-sm text-flux-400">{joinUrl}</p>
-          {meetUrl ? <p className="mt-1 truncate text-xs text-mist-400/80">{meetUrl}</p> : null}
+          {shareableMeetUrl ? (
+            <p className="mt-1 truncate text-xs text-mist-400/80">{shareableMeetUrl}</p>
+          ) : null}
           <Button variant="secondary" size="sm" onClick={copy} className="mt-3">
             {copied ? <Check className="h-4 w-4 text-flux-400" /> : <Copy className="h-4 w-4" />}
             {copied ? "Copied!" : "Copy invite"}
