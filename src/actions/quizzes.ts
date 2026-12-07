@@ -101,6 +101,8 @@ export async function createQuiz(
         cover_theme: parsed.data.coverTheme,
         // Every quiz belongs to the host who created it (H-2).
         created_by: host.id,
+        // Quiz-level auto-advance default; rooms inherit it unless overridden.
+        auto_advance: parsed.data.autoAdvance,
         // New quizzes always start as draft (SPEC §10.3).
         visibility: "draft",
       })
@@ -165,6 +167,7 @@ export async function updateQuiz(
         cover_theme: parsed.data.coverTheme,
         // Slug is stable once published, to protect SEO.
         visibility,
+        auto_advance: parsed.data.autoAdvance,
       })
       .eq("id", quizId)
       .select("slug")

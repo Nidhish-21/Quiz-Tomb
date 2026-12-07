@@ -141,6 +141,19 @@ export const quizInputSchema = z.object({
   category: sportCategorySchema,
   coverTheme: coverThemeSchema,
   visibility: quizVisibilitySchema,
+  autoAdvance: z.boolean().default(true),
+});
+
+export const roomSettingsSchema = z.object({
+  autoAdvance: z.boolean(),
+  showAnswers: z.boolean(),
+  interQuestionSeconds: z.number().int().min(0).max(60),
+  questionSeconds: z.number().int().min(LIMITS.minTimer).max(LIMITS.maxTimer).nullable(),
+});
+
+export const kickPlayerSchema = z.object({
+  code: roomCodeSchema,
+  participantId: z.string().uuid("Invalid player"),
 });
 
 export const joinRoomSchema = z.object({

@@ -36,6 +36,7 @@ export interface Quiz {
   category: SportCategory;
   coverTheme: CoverTheme;
   visibility: QuizVisibility;
+  autoAdvance: boolean;
   questionCount: number;
   createdAt: string;
   updatedAt: string;
@@ -131,6 +132,13 @@ export interface RoomSnapshot {
     totalQuestions: number;
     participantCount: number;
     answeredCount: number;
+    autoAdvance: boolean;
+    showAnswers: boolean;
+    interQuestionSeconds: number;
+    questionSeconds: number | null;
+    /** When the current question was revealed (null before reveal). */
+    revealedAt: string | null;
+    questionsRemaining: number;
   };
   quiz: {
     title: string;
@@ -215,12 +223,18 @@ export interface RoomClosedPayload {
   reason: "expired" | "closed_by_host";
 }
 
+export interface ParticipantKickedPayload {
+  participantId: string;
+  displayName: string;
+}
+
 export type RealtimeEvent =
   | { event: "QUESTION_STARTED"; payload: QuestionStartedPayload }
   | { event: "REVEAL"; payload: RevealPayload }
   | { event: "LEADERBOARD"; payload: LeaderboardPayload }
   | { event: "FINISHED"; payload: FinishedPayload }
-  | { event: "ROOM_CLOSED"; payload: RoomClosedPayload };
+  | { event: "ROOM_CLOSED"; payload: RoomClosedPayload }
+  | { event: "PARTICIPANT_KICKED"; payload: ParticipantKickedPayload };
 
 export interface PresenceMeta {
   participantId?: string;
@@ -240,6 +254,7 @@ export type ActionErrorCode =
   | "ROOM_EXPIRED"
   | "ROOM_ALREADY_STARTED"
   | "ROOM_FULL"
+  | "ROOM_BANNED"
   | "NAME_TAKEN"
   | "INVALID_SESSION"
   | "ALREADY_ANSWERED"
@@ -264,6 +279,17 @@ export interface QuizInput {
   category: SportCategory;
   coverTheme: CoverTheme;
   visibility: QuizVisibility;
+  autoAdvance: boolean;
+}
+
+/** Per-room pacing/answer overrides (authoritative over the quiz default). */
+export interface RoomSettings {
+  autoAdvance: boolean;
+  showAnswers: boolean;
+  /** Gap between questions, 0–60 s. */
+  interQuestionSeconds: number;
+  /** Per-room question timer override; null = use each question's timer. */
+  questionSeconds: number | null;
 }
 
 export interface QuestionInput {
@@ -304,4 +330,13 @@ export interface AnswerBreakdown {
   correctIndex: 0 | 1 | 2 | 3;
   answered: number;
   participants: number;
+}
+
+/** One row of the host roster (kick UI). `online` is derived from last_seen_at. */
+export interface RosterEntry {
+  participantId: string;
+  displayName: string;
+  score: number;
+  online: boolean;
+  kickedAt: string | null;
 }

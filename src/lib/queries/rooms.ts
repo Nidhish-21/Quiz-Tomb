@@ -120,7 +120,8 @@ async function summarizeActiveRooms(
       const { count } = await admin
         .from("participants")
         .select("*", { count: "exact", head: true })
-        .eq("room_id", row.id);
+        .eq("room_id", row.id)
+        .is("kicked_at", null);
       counts.set(row.code, count ?? 0);
     }),
   );

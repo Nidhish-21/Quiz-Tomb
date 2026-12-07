@@ -71,8 +71,8 @@ export const COVER_GRADIENTS: Record<CoverTheme, string> = {
 export const LIMITS = {
   maxQuestions: 100,
   minQuestions: 1,
-  minTimer: 10,
-  maxTimer: 60,
+  minTimer: 5,
+  maxTimer: 300,
   maxPrompt: 300,
   maxOption: 120,
   maxExplanation: 600,
@@ -86,6 +86,9 @@ export const LIMITS = {
   optionLabels: ["A", "B", "C", "D"],
 } as const;
 
+/** Default gap between questions when auto-advancing (seconds). */
+export const DEFAULT_INTER_QUESTION_SECONDS = 5;
+
 export const ROOM_CODE_PATTERN = /^[0-9]{6}$/;
 
 /** Short-lived cookie holding where to land after the Google round-trip. */
@@ -93,7 +96,14 @@ export const NEXT_COOKIE = "quiztomb_next";
 export const NEXT_COOKIE_MAX_AGE = 600; // 10 minutes
 
 export const POLLING = {
+  /** Fallback poll — only while the realtime channel is disconnected. */
   snapshotMs: 4000,
+  /** Keep-alive while connected; get_room_snapshot also stamps last_seen_at. */
+  heartbeatMs: 12000,
+  /** Auto-advance tick cadence (players + host), only when autoAdvance is on. */
+  tickMs: 3000,
+  /** Host kick roster refresh. */
+  rosterMs: 5000,
   breakdownMs: 2000,
   liveStripRevalidate: 30,
 } as const;

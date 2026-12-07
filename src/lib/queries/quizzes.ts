@@ -16,6 +16,7 @@ interface QuizRow {
   category: string;
   cover_theme: string;
   visibility: string;
+  auto_advance: boolean;
   created_at: string;
   updated_at: string;
   published_at: string | null;
@@ -70,6 +71,7 @@ export function toQuiz(row: QuizRow, questionCount: number): Quiz {
     category: row.category as SportCategory,
     coverTheme: row.cover_theme as CoverTheme,
     visibility: row.visibility as QuizVisibility,
+    autoAdvance: row.auto_advance ?? true,
     questionCount,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

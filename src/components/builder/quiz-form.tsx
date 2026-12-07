@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Plus, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/input";
+import { Input, Select, Switch } from "@/components/ui/input";
 import { CoverPicker } from "./cover-picker";
 import { VisibilityPicker } from "./visibility-picker";
 import { QuestionRow } from "./question-row";
@@ -60,6 +60,7 @@ export function QuizForm({ mode, quiz, initialQuestions }: QuizFormProps) {
   const [category, setCategory] = useState<SportCategory>(quiz?.category ?? "kabaddi");
   const [coverTheme, setCoverTheme] = useState<CoverTheme>(quiz?.coverTheme ?? "court_green");
   const [visibility, setVisibility] = useState<QuizVisibility>(quiz?.visibility ?? "draft");
+  const [autoAdvance, setAutoAdvance] = useState<boolean>(quiz?.autoAdvance ?? true);
 
   const [questions, setQuestions] = useState<Question[]>(initialQuestions ?? []);
   const [editor, setEditor] = useState<EditorState>(EMPTY_EDITOR);
@@ -85,8 +86,8 @@ export function QuizForm({ mode, quiz, initialQuestions }: QuizFormProps) {
   }, [dirty]);
 
   const detailsInput = useMemo(
-    () => ({ title, description, category, coverTheme, visibility }),
-    [title, description, category, coverTheme, visibility],
+    () => ({ title, description, category, coverTheme, visibility, autoAdvance }),
+    [title, description, category, coverTheme, visibility, autoAdvance],
   );
 
   const localCount = questions.length;
@@ -372,6 +373,24 @@ export function QuizForm({ mode, quiz, initialQuestions }: QuizFormProps) {
               />
             </div>
           </div>
+        </div>
+
+        <div className="mt-5 flex items-start justify-between gap-4 rounded-2xl border border-mist-100/10 bg-arena-950/40 p-4">
+          <div>
+            <p className="text-sm font-medium text-mist-100">Auto-advance by default</p>
+            <p className="mt-1 text-xs text-mist-400">
+              Rooms inherit this: questions reveal and move on by themselves. The host can override it
+              per room when creating one.
+            </p>
+          </div>
+          <Switch
+            checked={autoAdvance}
+            label="Auto-advance by default"
+            onCheckedChange={(checked) => {
+              setAutoAdvance(checked);
+              setDirty(true);
+            }}
+          />
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">

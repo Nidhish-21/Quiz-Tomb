@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Editor/agent tooling shipped as CommonJS; not part of the app.
+    ".opencode/**",
+    ".planning/**",
   ]),
 ]);
 

@@ -15,9 +15,10 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { STATUS_LABELS } from "./status-labels";
+import { RoomSettingsFields, defaultRoomSettings } from "./room-settings";
 import { CATEGORY_LABELS } from "@/lib/constants";
 import { truncate } from "@/lib/utils";
-import type { HostRoomSummary, Quiz, QuizVisibility } from "@/lib/types";
+import type { HostRoomSummary, Quiz, QuizVisibility, RoomSettings } from "@/lib/types";
 
 const VISIBILITY_TONE: Record<QuizVisibility, "neutral" | "saffron" | "flux"> = {
   draft: "neutral",
@@ -35,6 +36,9 @@ export function HostDashboard({ quizzes, rooms }: HostDashboardProps) {
   const { toast } = useToast();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Quiz | null>(null);
+  const [roomQuiz, setRoomQuiz] = useState<Quiz | null>(null);
+  const [roomSettings, setRoomSettings] = useState<RoomSettings | null>(null);
+  const [creatingRoom, setCreatingRoom] = useState(false);
 
   const run = useCallback(
     async (id: string, fn: () => Promise<{ ok: true } | { ok: false; error: string }>) => {
@@ -50,9 +54,23 @@ export function HostDashboard({ quizzes, rooms }: HostDashboardProps) {
     [toast],
   );
 
-  async function openRoom(quizId: string) {
-    const result = await createRoom(quizId);
+  function openRoomDialog(quiz: Quiz) {
+    setRoomQuiz(quiz);
+    setRoomSettings(defaultRoomSettings(quiz));
+  }
+
+  function closeRoomDialog() {
+    setRoomQuiz(null);
+    setRoomSettings(null);
+  }
+
+  async function confirmCreateRoom() {
+    if (!roomQuiz || !roomSettings) return;
+    setCreatingRoom(true);
+    const result = await createRoom(roomQuiz.id, roomSettings);
+    setCreatingRoom(false);
     if (result.ok) {
+      closeRoomDialog();
       router.push(`/host/${result.data.code}`);
       return;
     }
@@ -149,7 +167,8 @@ export function HostDashboard({ quizzes, rooms }: HostDashboardProps) {
                       <Badge tone={VISIBILITY_TONE[quiz.visibility]}>{quiz.visibility}</Badge>
                     </div>
                     <p className="mt-1 text-xs text-mist-400">
-                      {CATEGORY_LABELS[quiz.category]} · {quiz.questionCount} questions
+                      {CATEGORY_LABELS[quiz.category]} · {quiz.questionCount} questions ·{" "}
+                      {quiz.autoAdvance ? "Auto-advance" : "Manual pacing"}
                     </p>
                   </div>
 
@@ -199,7 +218,11 @@ export function HostDashboard({ quizzes, rooms }: HostDashboardProps) {
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-mist-100/10 pt-4">
-                  <Button size="sm" onClick={() => void openRoom(quiz.id)} disabled={quiz.questionCount === 0}>
+                  <Button
+                    size="sm"
+                    onClick={() => openRoomDialog(quiz)}
+                    disabled={quiz.questionCount === 0}
+                  >
                     <Rocket className="h-3.5 w-3.5" />
                     Create room
                   </Button>
@@ -236,6 +259,38 @@ export function HostDashboard({ quizzes, rooms }: HostDashboardProps) {
           </>
         }
       />
+
+      <Dialog
+        open={roomQuiz !== null && roomSettings !== null}
+        onClose={closeRoomDialog}
+        title="Open a room"
+        description={
+          roomQuiz
+            ? `Pacing for "${truncate(roomQuiz.title, 48)}". The quiz default is ${roomQuiz.autoAdvance ? "auto-advance" : "manual"}; this room can differ.`
+            : undefined
+        }
+        footer={
+          <>
+            <Button variant="ghost" onClick={closeRoomDialog} disabled={creatingRoom}>
+              Cancel
+            </Button>
+            <Button onClick={() => void confirmCreateRoom()} loading={creatingRoom}>
+              <Rocket className="h-4 w-4" />
+              Create room
+            </Button>
+          </>
+        }
+      >
+        {roomSettings ? (
+          <RoomSettingsFields
+            value={roomSettings}
+            onChange={setRoomSettings}
+            disabled={creatingRoom}
+            idPrefix="new-room"
+            className="pb-2"
+          />
+        ) : null}
+      </Dialog>
     </div>
   );
 }

@@ -10,8 +10,10 @@ import { useRoomChannel } from "@/hooks/use-room-channel";
 import { useServerClock } from "@/hooks/use-server-clock";
 import { useCountdown } from "@/hooks/use-countdown";
 import { joinRoom, getSnapshot } from "@/actions/play";
+import { tickRoom } from "@/actions/rooms";
 import { submitAnswer } from "@/actions/answers";
 import { POLLING } from "@/lib/constants";
+import { nextPacingTarget } from "@/lib/pacing";
 import { cn, formatScore, ordinal } from "@/lib/utils";
 import type {
   LeaderboardEntry,
@@ -53,11 +55,14 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
   const [chosen, setChosen] = useState<{ questionId: string; index: OptionIndex } | null>(null);
   const [feedback, setFeedback] = useState<SubmitAnswerResult | null>(null);
   const [closedReason, setClosedReason] = useState<"expired" | "closed_by_host" | null>(null);
+  const [kicked, setKicked] = useState(false);
   const [players, setPlayers] = useState<PresenceMeta[]>([]);
   // Floating "+points" popup: { id } re-keys the animation on every award.
   const [pointsPopup, setPointsPopup] = useState<{ id: number; points: number } | null>(null);
   const popupIdRef = useRef(0);
   const bootedRef = useRef(false);
+  // Skip re-renders when a poll returns the same JSON (heartbeat-friendly).
+  const lastSignatureRef = useRef<string>("");
   // A stable presence join timestamp for this client (no render-time ref access).
   const [joinedAt] = useState(() => new Date().toISOString());
 
@@ -78,10 +83,33 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
     };
   }, [session, joinedAt]);
 
+  const applySnapshot = useCallback((next: RoomSnapshot) => {
+    // Include only the fields that drive UI; version alone would churn, and
+    // `me`/leaderboard aside the question object is the heavy part.
+    const signature = JSON.stringify({
+      room: next.room,
+      question: next.question,
+      me: next.me,
+      leaderboard: next.leaderboard,
+    });
+    if (signature === lastSignatureRef.current) return;
+    lastSignatureRef.current = signature;
+    setSnapshot(next);
+  }, []);
+
   const fetchSnapshot = useCallback(async () => {
     const result = await getSnapshot({ code, sessionToken: session?.sessionToken });
-    if (result.ok) setSnapshot(result.data);
-  }, [code, session?.sessionToken]);
+    if (!result.ok) return;
+
+    // A token that suddenly resolves to nobody means the host removed us while
+    // we were disconnected: the room-scoped ban is authoritative.
+    if (session?.sessionToken && entered && result.data.me === null && result.data.room.status !== "finished") {
+      setKicked(true);
+      clear();
+      return;
+    }
+    applySnapshot(result.data);
+  }, [applySnapshot, clear, code, entered, session?.sessionToken]);
 
   // ---------- Join / reconnect ----------
   const reconnect = useCallback(
@@ -93,6 +121,11 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
         setEntered(true);
         setJoinError(null);
         await fetchSnapshot();
+        return;
+      }
+      if (result.code === "ROOM_BANNED") {
+        setKicked(true);
+        clear();
         return;
       }
       if (result.code === "ROOM_EXPIRED" || result.code === "ROOM_NOT_FOUND") {
@@ -118,6 +151,10 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
         await fetchSnapshot();
         return;
       }
+      if (result.code === "ROOM_BANNED") {
+        setKicked(true);
+        return;
+      }
       setJoinError(result.error);
     },
     [code, fetchSnapshot, save],
@@ -139,9 +176,14 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
         setClosedReason(event.payload.reason);
         return;
       }
+      if (event.event === "PARTICIPANT_KICKED" && event.payload.participantId === session?.participantId) {
+        setKicked(true);
+        clear();
+        return;
+      }
       void fetchSnapshot();
     },
-    [fetchSnapshot],
+    [clear, fetchSnapshot, session?.participantId],
   );
 
   const { connected, resubscribed } = useRoomChannel({
@@ -161,7 +203,7 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
 
   // Polling fallback while disconnected (SPEC §6.7).
   useEffect(() => {
-    if (!entered || connected) return;
+    if (!entered || connected || kicked) return;
     const id = window.setInterval(() => void fetchSnapshot(), POLLING.snapshotMs);
     const onVisible = () => {
       if (document.visibilityState === "visible") void fetchSnapshot();
@@ -171,7 +213,39 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [entered, connected, fetchSnapshot]);
+  }, [entered, connected, kicked, fetchSnapshot]);
+
+  // Heartbeat while connected: 12s keeps last_seen_at fresh for the host roster
+  // without hammering get_room_snapshot (and the per-IP snapshot limiter).
+  useEffect(() => {
+    if (!entered || !connected || kicked) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") void fetchSnapshot();
+    }, POLLING.heartbeatMs);
+    return () => window.clearInterval(id);
+  }, [entered, connected, kicked, fetchSnapshot]);
+
+  // Auto-advance: every player helps drive the room clock while it's their turn.
+  // The server locks the row and rate-limits to one transition per second/room.
+  useEffect(() => {
+    if (!entered || kicked) return;
+    if (!snapshot?.room.autoAdvance) return;
+    if (status !== "question" && status !== "reveal") return;
+
+    let active = true;
+    const run = async () => {
+      if (document.visibilityState === "hidden") return;
+      const result = await tickRoom(code);
+      if (!active || !result.ok) return;
+      if (result.data.changed) await fetchSnapshot();
+    };
+    void run();
+    const id = window.setInterval(() => void run(), POLLING.tickMs);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, [code, entered, kicked, fetchSnapshot, snapshot?.room.autoAdvance, status]);
 
   // Reset per-question transient state whenever the live question changes.
   useEffect(() => {
@@ -183,7 +257,34 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question?.id, question?.startedAt]);
 
-  const timeUp = expired && status === "question" && chosen === null;
+  const timeUp =
+    expired && status === "question" && chosen === null && !snapshot?.room.autoAdvance;
+
+  // Mirror tick_room for the "Waiting for the host…" / "Next in Xs" banner.
+  const pacing = useMemo(() => {
+    const room = snapshot?.room;
+    if (!room) return null;
+    return nextPacingTarget({
+      status: room.status,
+      autoAdvance: room.autoAdvance,
+      showAnswers: room.showAnswers,
+      questionEndsAt: question?.endsAt ?? null,
+      revealedAt: room.revealedAt,
+      interQuestionSeconds: room.interQuestionSeconds,
+    });
+  }, [snapshot?.room, question?.endsAt]);
+
+  const { remainingSeconds: pacingSeconds } = useCountdown(pacing?.at ?? null, offsetMs);
+  const autoWaitLabel =
+    pacing && (status === "question" || status === "reveal") && expired
+      ? pacingSeconds > 0
+        ? pacing.kind === "reveal"
+          ? `Revealing in ${pacingSeconds}s`
+          : `Next question in ${pacingSeconds}s`
+        : "Advancing…"
+      : null;
+  const waitLabel =
+    autoWaitLabel ?? (expired && status === "question" ? "Waiting for the host…" : null);
 
   // ---------- Answering ----------
   const onSelect = useCallback(
@@ -219,6 +320,26 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
     },
     [chosen, code, fetchSnapshot, question, session, toast],
   );
+
+  // ---------- Kicked (this room only) ----------
+  if (kicked) {
+    return (
+      <div className="surface w-full max-w-md p-8 text-center">
+        <h1 className="font-display text-2xl font-semibold">Removed from this room</h1>
+        <p className="mt-3 text-sm text-mist-400">
+          The host removed you from this room. This ban applies only here — you can still join any
+          other room.
+        </p>
+        <Link
+          href="/play"
+          className="btn-sheen mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-gradient-flux px-6 text-sm font-semibold text-white shadow-glow-flux"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Join another room
+        </Link>
+      </div>
+    );
+  }
 
   // ---------- Closed ----------
   if (closedReason) {
@@ -271,6 +392,11 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
     if (status === "question" && question) {
       return (
         <div className="relative w-full max-w-lg">
+          {waitLabel ? (
+            <p className="mb-3 rounded-full border border-flux-400/25 bg-flux-400/10 px-4 py-2 text-center text-sm text-flux-400">
+              {waitLabel}
+            </p>
+          ) : null}
           {/* Smooth slide between questions */}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -327,6 +453,11 @@ export function PlayerArena({ code, info, playerName, accountEmail }: PlayerAren
     if ((status === "reveal" || status === "leaderboard") && question) {
       return (
         <div className="w-full max-w-lg">
+          {autoWaitLabel ? (
+            <p className="mb-3 rounded-full border border-flux-400/25 bg-flux-400/10 px-4 py-2 text-center text-sm text-flux-400">
+              {autoWaitLabel}
+            </p>
+          ) : null}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={question.id}

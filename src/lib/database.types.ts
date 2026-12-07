@@ -38,6 +38,7 @@ export interface Database {
           category: DbEnumValues["sport_category"];
           cover_theme: DbEnumValues["cover_theme"];
           visibility: DbEnumValues["quiz_visibility"];
+          auto_advance: boolean;
           created_by: string | null;
           created_at: string;
           updated_at: string;
@@ -51,6 +52,7 @@ export interface Database {
           category?: DbEnumValues["sport_category"];
           cover_theme?: DbEnumValues["cover_theme"];
           visibility?: DbEnumValues["quiz_visibility"];
+          auto_advance?: boolean;
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -64,6 +66,7 @@ export interface Database {
           category?: DbEnumValues["sport_category"];
           cover_theme?: DbEnumValues["cover_theme"];
           visibility?: DbEnumValues["quiz_visibility"];
+          auto_advance?: boolean;
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -138,6 +141,10 @@ export interface Database {
           started_at: string | null;
           finished_at: string | null;
           expires_at: string;
+          auto_advance: boolean;
+          show_answers: boolean;
+          inter_question_seconds: number;
+          question_seconds: number | null;
         };
         Insert: {
           id?: string;
@@ -153,6 +160,10 @@ export interface Database {
           started_at?: string | null;
           finished_at?: string | null;
           expires_at?: string;
+          auto_advance?: boolean;
+          show_answers?: boolean;
+          inter_question_seconds?: number;
+          question_seconds?: number | null;
         };
         Update: {
           id?: string;
@@ -168,6 +179,10 @@ export interface Database {
           started_at?: string | null;
           finished_at?: string | null;
           expires_at?: string;
+          auto_advance?: boolean;
+          show_answers?: boolean;
+          inter_question_seconds?: number;
+          question_seconds?: number | null;
         };
         Relationships: [
           {
@@ -193,6 +208,7 @@ export interface Database {
           joined_at: string;
           last_seen_at: string;
           user_id: string | null;
+          kicked_at: string | null;
         };
         Insert: {
           id?: string;
@@ -208,6 +224,7 @@ export interface Database {
           joined_at?: string;
           last_seen_at?: string;
           user_id?: string | null;
+          kicked_at?: string | null;
         };
         Update: {
           id?: string;
@@ -223,6 +240,7 @@ export interface Database {
           joined_at?: string;
           last_seen_at?: string;
           user_id?: string | null;
+          kicked_at?: string | null;
         };
         Relationships: [
           {
@@ -307,7 +325,13 @@ export interface Database {
         Returns: string;
       };
       create_room: {
-        Args: { p_quiz_id: string };
+        Args: {
+          p_quiz_id: string;
+          p_auto_advance?: boolean | null;
+          p_show_answers?: boolean;
+          p_inter_question_seconds?: number;
+          p_question_seconds?: number | null;
+        };
         Returns: Database["public"]["Tables"]["rooms"]["Row"];
       };
       join_room: {
@@ -338,6 +362,10 @@ export interface Database {
       };
       advance_room: {
         Args: { p_code: string; p_expected_version: number; p_action: string };
+        Returns: Json;
+      };
+      tick_room: {
+        Args: { p_code: string };
         Returns: Json;
       };
       reorder_questions: {

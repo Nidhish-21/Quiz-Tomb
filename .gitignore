@@ -40,6 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# supabase local CLI state
+supabase/.temp/
+
 # Playwright MCP audit artifacts
 .playwright-mcp/
 mobile-quizzes-overflow.png
@@ -47,4 +50,8 @@ graphify-out/
 .venv/
 .planning/
 .opencode/
+opencode.json
+
+.agents/
+skills-lock.json
 opencode.json

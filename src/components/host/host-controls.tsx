@@ -38,12 +38,16 @@ export function HostControls({
   if (status === "lobby") {
     primary = { label: "Start quiz", onClick: onStart, icon: <Play className="h-5 w-5" /> };
   } else if (status === "question") {
-    primary = { label: "Force reveal", onClick: onForceReveal, icon: <Flag className="h-5 w-5" /> };
+    primary = { label: "Reveal answers", onClick: onForceReveal, icon: <Flag className="h-5 w-5" /> };
+    // Skip straight to the next question (no reveal) — hidden on the last one.
+    if (!isLastQuestion) {
+      secondary = { label: "Skip to next question", onClick: onNext };
+    }
   } else if (status === "reveal") {
-    primary = { label: "Show leaderboard", onClick: onShowLeaderboard, icon: <Trophy className="h-5 w-5" /> };
-    secondary = isLastQuestion
-      ? { label: "Show final podium", onClick: onFinish, variant: "saffron" }
-      : { label: "Next question", onClick: onNext };
+    primary = isLastQuestion
+      ? { label: "Show final podium", onClick: onFinish, icon: <Trophy className="h-5 w-5" /> }
+      : { label: "Next question", onClick: onNext, icon: <Play className="h-5 w-5" /> };
+    secondary = { label: "Show leaderboard", onClick: onShowLeaderboard, variant: "secondary" };
   } else if (status === "leaderboard") {
     primary = isLastQuestion
       ? { label: "Show final podium", onClick: onFinish, icon: <Trophy className="h-5 w-5" /> }

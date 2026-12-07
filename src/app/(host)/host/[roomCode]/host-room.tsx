@@ -1,13 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, Wifi, WifiOff } from "lucide-react";
+import { ArrowLeft, Settings2, Wifi, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { useHostRoom } from "@/hooks/use-host-room";
 import { useRoomChannel } from "@/hooks/use-room-channel";
 import { useCountdown } from "@/hooks/use-countdown";
-import { getAnswerBreakdown } from "@/actions/rooms";
+import {
+  getAnswerBreakdown,
+  getRoomRoster,
+  kickPlayer,
+  tickRoom,
+  updateRoomSettings,
+} from "@/actions/rooms";
 import { RoomCodeCard } from "@/components/host/room-code-card";
 import { MeetInvite } from "@/components/host/meet-invite";
 import { LobbyRoster } from "@/components/host/lobby-roster";
@@ -15,11 +21,21 @@ import { HostControls } from "@/components/host/host-controls";
 import { QuestionPreview } from "@/components/host/question-preview";
 import { LiveLeaderboard } from "@/components/host/live-leaderboard";
 import { Podium } from "@/components/host/podium";
+import { RoomSettingsFields, roomSettingsFromSnapshot } from "@/components/host/room-settings";
 import { STATUS_LABELS } from "@/components/host/status-labels";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { POLLING } from "@/lib/constants";
+import { nextPacingTarget } from "@/lib/pacing";
 import { cn } from "@/lib/utils";
-import type { PresenceMeta, Quiz, RealtimeEvent, RoomSnapshot } from "@/lib/types";
+import type {
+  Quiz,
+  RealtimeEvent,
+  RoomSettings,
+  RoomSnapshot,
+  RosterEntry,
+} from "@/lib/types";
 
 export interface HostRoomProps {
   code: string;
@@ -32,11 +48,17 @@ export function HostRoom({ code, initialSnapshot, quiz, meetUrl }: HostRoomProps
   const { toast } = useToast();
   const reduced = useReducedMotion();
   const controls = useHostRoom(code, initialSnapshot);
-  const { snapshot, busy, lastError } = controls;
+  const { snapshot, busy, lastError, refresh } = controls;
 
-  const [players, setPlayers] = useState<PresenceMeta[]>([]);
+  const [roster, setRoster] = useState<RosterEntry[]>([]);
+  const [kickingId, setKickingId] = useState<string | null>(null);
   const [live, setLive] = useState<{ answered: number; participants: number } | null>(null);
   const [closedReason, setClosedReason] = useState<"expired" | "closed_by_host" | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings, setSettings] = useState<RoomSettings>(() =>
+    roomSettingsFromSnapshot(initialSnapshot.room),
+  );
+  const [savingSettings, setSavingSettings] = useState(false);
 
   const { room, question, leaderboard } = snapshot;
   const revealed = room.status === "reveal" || room.status === "leaderboard" || room.status === "finished";
@@ -44,7 +66,41 @@ export function HostRoom({ code, initialSnapshot, quiz, meetUrl }: HostRoomProps
   const closed =
     closedReason ??
     (lastError?.code === "ROOM_EXPIRED" || lastError?.code === "ROOM_NOT_FOUND" ? "expired" : null);
-  const { remainingSeconds } = useCountdown(question?.endsAt ?? null, room.status === "question" ? 0 : 0);
+  const { remainingSeconds } = useCountdown(question?.endsAt ?? null);
+
+  // The same transition `tick_room` will apply, shown as a countdown.
+  const pacing = useMemo(
+    () =>
+      nextPacingTarget({
+        status: room.status,
+        autoAdvance: room.autoAdvance,
+        showAnswers: room.showAnswers,
+        questionEndsAt: question?.endsAt ?? null,
+        revealedAt: room.revealedAt,
+        interQuestionSeconds: room.interQuestionSeconds,
+      }),
+    [
+      room.status,
+      room.autoAdvance,
+      room.showAnswers,
+      room.revealedAt,
+      room.interQuestionSeconds,
+      question?.endsAt,
+    ],
+  );
+  const { remainingSeconds: pacingSeconds } = useCountdown(pacing?.at ?? null);
+  const pacingLabel =
+    pacing === null
+      ? null
+      : pacingSeconds > 0
+        ? `${pacing.kind === "reveal" ? "Auto-advance" : "Next"} in ${pacingSeconds}s`
+        : "Advancing…";
+
+  // ---------- Roster (DB-backed, kickable) ----------
+  const loadRoster = useCallback(async () => {
+    const result = await getRoomRoster(code);
+    if (result.ok) setRoster(result.data);
+  }, [code]);
 
   // ---------- Channel ----------
   const onEvent = useCallback(
@@ -53,13 +109,61 @@ export function HostRoom({ code, initialSnapshot, quiz, meetUrl }: HostRoomProps
         setClosedReason(event.payload.reason);
         return;
       }
-      void controls.refresh();
+      void refresh();
+      if (event.event === "PARTICIPANT_KICKED") void loadRoster();
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [code],
+    [refresh, loadRoster],
   );
 
-  const { connected } = useRoomChannel({ code, role: "host", onEvent, onPresence: setPlayers });
+  const { connected } = useRoomChannel({ code, role: "host", onEvent });
+
+  // Ticks are needed even if every player's tab is asleep; the host drives the
+  // clock too. Players tick in parallel, so a dropped tick is harmless.
+  useEffect(() => {
+    if (!room.autoAdvance) return;
+    if (room.status !== "question" && room.status !== "reveal") return;
+
+    let active = true;
+    const run = async () => {
+      if (document.visibilityState === "hidden") return;
+      const result = await tickRoom(code);
+      if (!active || !result.ok) return;
+      if (result.data.changed) await refresh();
+    };
+    void run();
+    const id = window.setInterval(() => void run(), POLLING.tickMs);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, [code, refresh, room.autoAdvance, room.status]);
+
+  // ---------- Roster (DB-backed, kickable) ----------
+  useEffect(() => {
+    if (closed) return;
+    // Async fetch: the state update lands after the network round-trip.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadRoster();
+    if (room.status === "finished") return;
+    const id = window.setInterval(() => void loadRoster(), POLLING.rosterMs);
+    return () => window.clearInterval(id);
+  }, [loadRoster, room.status, room.participantCount, closed]);
+
+  const kick = useCallback(
+    async (entry: RosterEntry) => {
+      setKickingId(entry.participantId);
+      const result = await kickPlayer({ code, participantId: entry.participantId });
+      setKickingId(null);
+      if (!result.ok) {
+        toast({ tone: "error", title: "Couldn't remove player", description: result.error });
+        return;
+      }
+      toast({ tone: "success", title: `${entry.displayName} removed from this room` });
+      await loadRoster();
+      await refresh();
+    },
+    [code, loadRoster, refresh, toast],
+  );
 
   // ---------- Errors ----------
   useEffect(() => {
@@ -86,6 +190,25 @@ export function HostRoom({ code, initialSnapshot, quiz, meetUrl }: HostRoomProps
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, room.status, question?.id]);
+
+  // ---------- Settings ----------
+  function openSettings() {
+    setSettings(roomSettingsFromSnapshot(room));
+    setSettingsOpen(true);
+  }
+
+  async function saveSettings() {
+    setSavingSettings(true);
+    const result = await updateRoomSettings(code, settings);
+    setSavingSettings(false);
+    if (!result.ok) {
+      toast({ tone: "error", title: "Couldn't save settings", description: result.error });
+      return;
+    }
+    setSettingsOpen(false);
+    toast({ tone: "success", title: "Room settings saved" });
+    await refresh();
+  }
 
   // ---------- Closed ----------
   if (closed) {
@@ -199,6 +322,15 @@ export function HostRoom({ code, initialSnapshot, quiz, meetUrl }: HostRoomProps
             <h2 className="text-sm font-semibold text-mist-100">Controls</h2>
             <span className="text-xs text-mist-400">{STATUS_LABELS[room.status]}</span>
           </div>
+
+          {pacingLabel ? (
+            <p className="mb-3 rounded-full border border-flux-400/25 bg-flux-400/10 px-3 py-1.5 text-center text-xs text-flux-400">
+              {pacingLabel}
+            </p>
+          ) : room.status === "question" || room.status === "reveal" ? (
+            <p className="mb-3 text-center text-xs text-mist-400">Manual pacing</p>
+          ) : null}
+
           <HostControls
             status={room.status}
             currentIndex={room.currentQuestionIndex}
@@ -211,11 +343,25 @@ export function HostRoom({ code, initialSnapshot, quiz, meetUrl }: HostRoomProps
             onFinish={() => void controls.finish()}
             onClose={() => void controls.close()}
           />
+
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full justify-center"
+            onClick={openSettings}
+            disabled={room.status === "finished"}
+          >
+            <Settings2 className="h-3.5 w-3.5" />
+            Room settings
+          </Button>
         </div>
 
         <LobbyRoster
-          players={players.filter((player) => player.role !== "host")}
-          trueCount={room.participantCount}
+          entries={roster}
+          participantCount={room.participantCount}
+          onKick={(entry) => void kick(entry)}
+          kickingId={kickingId}
+          disabled={room.status === "finished"}
         />
 
         <div className="surface rounded-card p-4 text-center">
@@ -227,6 +373,31 @@ export function HostRoom({ code, initialSnapshot, quiz, meetUrl }: HostRoomProps
           </Link>
         </div>
       </aside>
+
+      <Dialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        title="Room settings"
+        description="Only this room changes. The quiz default is untouched."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setSettingsOpen(false)} disabled={savingSettings}>
+              Cancel
+            </Button>
+            <Button onClick={() => void saveSettings()} loading={savingSettings}>
+              Save settings
+            </Button>
+          </>
+        }
+      >
+        <RoomSettingsFields
+          value={settings}
+          onChange={setSettings}
+          disabled={savingSettings}
+          idPrefix="live-room"
+          className="pb-2"
+        />
+      </Dialog>
     </div>
   );
 }

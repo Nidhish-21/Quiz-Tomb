@@ -20,6 +20,7 @@ const GAME_EVENTS = [
   "LEADERBOARD",
   "FINISHED",
   "ROOM_CLOSED",
+  "PARTICIPANT_KICKED",
 ] as const;
 
 type GameEvent = (typeof GAME_EVENTS)[number];

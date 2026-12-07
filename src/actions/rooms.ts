@@ -5,8 +5,9 @@ import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { broadcastRoomEvent } from "@/lib/supabase/realtime";
 import { getRoomSnapshotData, getHostRoomData } from "@/lib/queries/rooms";
-import { transitionSchema } from "@/lib/validation";
+import { transitionSchema, roomSettingsSchema, kickPlayerSchema } from "@/lib/validation";
 import { RateLimiter, clientIp, fail, mapPgError, pgErrorMessage, requireHost, requireOwnedQuiz, requireOwnedRoom, withAction } from "./_helpers";
+import { getApprovedUser } from "@/lib/auth";
 import type {
   ActionResult,
   AnswerBreakdown,
@@ -17,12 +18,16 @@ import type {
   QuestionStartedPayload,
   Quiz,
   RevealPayload,
+  RoomSettings,
   RoomSnapshot,
+  RosterEntry,
 } from "@/lib/types";
 
 type RoomAction = "start" | "next" | "reveal" | "leaderboard" | "finish";
 
 const createRoomLimiter = new RateLimiter(10, 60 * 60 * 1000);
+// Auto-advance ticks: at most 1/s/room across all callers (host + players).
+const tickRoomLimiter = new RateLimiter(1, 1000);
 
 const EMPTY_BREAKDOWN: [number, number, number, number] = [0, 0, 0, 0];
 
@@ -145,8 +150,21 @@ async function transition(
   return { ok: true, data: snapshot };
 }
 
+/** Build the `create_room` RPC args, omitting overrides so the quiz default wins. */
+function buildCreateRoomArgs(quizId: string, settings?: RoomSettings) {
+  if (!settings) return { p_quiz_id: quizId };
+  return {
+    p_quiz_id: quizId,
+    p_auto_advance: settings.autoAdvance,
+    p_show_answers: settings.showAnswers,
+    p_inter_question_seconds: settings.interQuestionSeconds,
+    p_question_seconds: settings.questionSeconds,
+  };
+}
+
 export async function createRoom(
   quizId: string,
+  settings?: RoomSettings,
 ): Promise<ActionResult<{ code: string }>> {
   return withAction(async () => {
     await requireHost();
@@ -155,6 +173,12 @@ export async function createRoom(
     if (!ownedQuizId) {
       return fail("UNAUTHORIZED", "You can only open rooms for quizzes you created.");
     }
+
+    const parsedSettings = settings ? roomSettingsSchema.safeParse(settings) : null;
+    if (parsedSettings && !parsedSettings.success) {
+      return fail("VALIDATION", "Check the room settings.");
+    }
+    const roomArgs = buildCreateRoomArgs(quizId, parsedSettings?.success ? parsedSettings.data : undefined);
 
     const ip = await clientIp();
     if (!createRoomLimiter.allow(ip)) {
@@ -187,7 +211,7 @@ export async function createRoom(
       return fail("QUIZ_EMPTY", "Add at least one question before opening a room.");
     }
 
-    const { data, error } = await admin.rpc("create_room", { p_quiz_id: quizId });
+    const { data, error } = await admin.rpc("create_room", roomArgs);
     if (error) return fail(mapPgError(error), pgErrorMessage(error));
     const code = (data as unknown as { code: string }).code;
 
@@ -199,9 +223,16 @@ export async function createRoom(
 /** Public quiz pages know the quiz slug, not the id. */
 export async function createRoomForSlug(
   slug: string,
+  settings?: RoomSettings,
 ): Promise<ActionResult<{ code: string }>> {
   return withAction(async () => {
     await requireHost();
+
+    const parsedSettings = settings ? roomSettingsSchema.safeParse(settings) : null;
+    if (parsedSettings && !parsedSettings.success) {
+      return fail("VALIDATION", "Check the room settings.");
+    }
+    const roomArgs = buildCreateRoomArgs("", parsedSettings?.success ? parsedSettings.data : undefined);
 
     const admin = createAdminClient();
     const { data, error } = await admin
@@ -223,6 +254,7 @@ export async function createRoomForSlug(
     }
 
     const { data: room, error: roomError } = await admin.rpc("create_room", {
+      ...roomArgs,
       p_quiz_id: data.id,
     });
     if (roomError) return fail(mapPgError(roomError), pgErrorMessage(roomError));
@@ -352,13 +384,19 @@ export async function getAnswerBreakdown(
     const roomRow = roomResult.data as unknown as { id: string } | null;
     if (!roomRow) return fail("ROOM_NOT_FOUND", "This room has closed.");
 
-    const [questionResult, answersResult, participantsResult] = await Promise.all([
+    const [questionResult, answersResult, participantsResult, kickedResult] = await Promise.all([
       admin.from("questions").select("correct_index").eq("id", questionId).maybeSingle(),
-      admin.from("answers").select("selected_index").eq("question_id", questionId),
+      admin.from("answers").select("participant_id, selected_index").eq("question_id", questionId),
       admin
         .from("participants")
         .select("*", { count: "exact", head: true })
-        .eq("room_id", roomRow.id),
+        .eq("room_id", roomRow.id)
+        .is("kicked_at", null),
+      admin
+        .from("participants")
+        .select("id")
+        .eq("room_id", roomRow.id)
+        .not("kicked_at", "is", null),
     ]);
 
     if (questionResult.error) {
@@ -366,9 +404,19 @@ export async function getAnswerBreakdown(
     }
     if (!questionResult.data) return fail("NOT_FOUND", "We couldn't find that question.");
 
-    const answeredRows = (answersResult.data ?? []) as unknown as { selected_index: number }[];
+    // Kicked players leave no trace on any board, tally or breakdown.
+    const kickedIds = new Set(
+      ((kickedResult.data ?? []) as unknown as { id: string }[]).map((row) => row.id),
+    );
+    const answeredRows = (answersResult.data ?? []) as unknown as {
+      participant_id: string;
+      selected_index: number;
+    }[];
     const counts: [number, number, number, number] = [0, 0, 0, 0];
+    let answered = 0;
     for (const row of answeredRows) {
+      if (kickedIds.has(row.participant_id)) continue;
+      answered += 1;
       if (row.selected_index >= 0 && row.selected_index <= 3) {
         counts[row.selected_index] += 1;
       }
@@ -380,7 +428,7 @@ export async function getAnswerBreakdown(
         counts,
         correctIndex: ((questionResult.data as unknown as { correct_index: number })
           .correct_index ?? 0) as AnswerBreakdown["correctIndex"],
-        answered: answersResult.data?.length ?? 0,
+        answered,
         participants: participantsResult.count ?? 0,
       },
     };
@@ -407,5 +455,215 @@ export async function refreshHostSnapshot(
     const snapshot = await getRoomSnapshotData(code, null);
     if (!snapshot) return fail("ROOM_NOT_FOUND", "This room has closed.");
     return { ok: true, data: snapshot };
+  });
+}
+
+/** Host-only: update a room's pacing / answer-display overrides. */
+export async function updateRoomSettings(
+  code: string,
+  settings: RoomSettings,
+): Promise<ActionResult<RoomSettings>> {
+  return withAction(async () => {
+    await requireHost();
+    // Only the owning host may change room settings (H-2).
+    const ownedRoomId = await requireOwnedRoom(code);
+    if (!ownedRoomId) {
+      return fail("ROOM_NOT_FOUND", "This room has closed.");
+    }
+
+    const parsed = roomSettingsSchema.safeParse(settings);
+    if (!parsed.success) return fail("VALIDATION", "Check the room settings.");
+
+    const admin = createAdminClient();
+    const { error } = await admin
+      .from("rooms")
+      .update({
+        auto_advance: parsed.data.autoAdvance,
+        show_answers: parsed.data.showAnswers,
+        inter_question_seconds: parsed.data.interQuestionSeconds,
+        question_seconds: parsed.data.questionSeconds,
+      })
+      .eq("code", code);
+    if (error) return fail(mapPgError(error), pgErrorMessage(error));
+
+    revalidatePath(`/host/${code}`);
+    return { ok: true, data: parsed.data };
+  });
+}
+
+/**
+ * Host-only kick. Bans the participant from THIS room only: their answers and
+ * score stay in the DB but the snapshot excludes them from every board, and
+ * join_room / submit_answer reject the session token for this room.
+ */
+export async function kickPlayer(input: {
+  code: string;
+  participantId: string;
+}): Promise<ActionResult> {
+  return withAction(async () => {
+    await requireHost();
+    // Only the owning host may kick players (H-2).
+    const ownedRoomId = await requireOwnedRoom(input.code);
+    if (!ownedRoomId) {
+      return fail("ROOM_NOT_FOUND", "This room has closed.");
+    }
+
+    const parsed = kickPlayerSchema.safeParse(input);
+    if (!parsed.success) return fail("VALIDATION", "That player couldn't be removed.");
+
+    const admin = createAdminClient();
+    const { data: room } = await admin
+      .from("rooms")
+      .select("id")
+      .eq("code", parsed.data.code)
+      .maybeSingle();
+    if (!room) return fail("ROOM_NOT_FOUND", "This room has closed.");
+
+    // The participant must belong to this room.
+    const { data: participant } = await admin
+      .from("participants")
+      .select("id, display_name, kicked_at")
+      .eq("id", parsed.data.participantId)
+      .eq("room_id", (room as unknown as { id: string }).id)
+      .maybeSingle();
+    if (!participant) return fail("NOT_FOUND", "That player isn't in this room.");
+
+    const { error } = await admin
+      .from("participants")
+      .update({ kicked_at: new Date().toISOString() })
+      .eq("id", parsed.data.participantId);
+    if (error) return fail(mapPgError(error), pgErrorMessage(error));
+
+    await broadcastRoomEvent(parsed.data.code, "PARTICIPANT_KICKED", {
+      participantId: parsed.data.participantId,
+      displayName: (participant as unknown as { display_name: string }).display_name,
+    });
+
+    revalidatePath(`/host/${parsed.data.code}`);
+    return { ok: true, data: undefined };
+  });
+}
+
+/**
+ * Advance a room if its auto-advance timer is due. Callable by any signed-in
+ * user (the host dashboard and every player tick it); the write itself is a
+ * service-role RPC and is rate-limited to 1/s/room. Broadcasts the same event
+ * the manual transitions emit so clients stay in sync.
+ */
+export async function tickRoom(code: string): Promise<
+  ActionResult<{ changed: boolean; status: string; version: number; currentQuestionIndex: number }>
+> {
+  return withAction(async () => {
+    // Players and the host both tick; a valid session is required.
+    const user = await getApprovedUser();
+    if (!user) return fail("UNAUTHORIZED", "Sign in to follow this room.");
+
+    if (!tickRoomLimiter.allow(code)) {
+      // Not an error the UI needs to surface; just skip this tick.
+      return { ok: true, data: { changed: false, status: "", version: 0, currentQuestionIndex: -1 } };
+    }
+
+    const admin = createAdminClient();
+
+    // Rate limiting runs first, so the participation check costs at most one
+    // lookup burst per second per room instance. Only the owning host and
+    // players actually in this room may drive its clock.
+    const { data: room } = await admin
+      .from("rooms")
+      .select("id, quiz_id")
+      .eq("code", code)
+      .maybeSingle();
+    if (!room) return fail("ROOM_NOT_FOUND", "This room has closed.");
+
+    const { data: quiz } = await admin
+      .from("quizzes")
+      .select("created_by")
+      .eq("id", room.quiz_id)
+      .maybeSingle();
+
+    let allowed = quiz?.created_by === user.id;
+    if (!allowed) {
+      const { data: participant } = await admin
+        .from("participants")
+        .select("id")
+        .eq("room_id", room.id)
+        .eq("user_id", user.id)
+        .is("kicked_at", null)
+        .maybeSingle();
+      allowed = Boolean(participant);
+    }
+    if (!allowed) return fail("UNAUTHORIZED", "Join the room to follow it.");
+
+    const { data, error } = await admin.rpc("tick_room", { p_code: code });
+    if (error) return fail(mapPgError(error), pgErrorMessage(error));
+
+    const tick = data as unknown as {
+      changed: boolean;
+      status: string;
+      version: number;
+      currentQuestionIndex: number;
+    };
+
+    if (tick.changed) {
+      const snapshot = await getRoomSnapshotData(code, null);
+      if (snapshot) {
+        if (tick.status === "question") {
+          const payload = buildQuestionStarted(snapshot);
+          if (payload) await broadcastRoomEvent(code, "QUESTION_STARTED", payload);
+        } else if (tick.status === "reveal") {
+          const payload = buildReveal(snapshot);
+          if (payload) await broadcastRoomEvent(code, "REVEAL", payload);
+        } else if (tick.status === "finished") {
+          await broadcastRoomEvent(code, "FINISHED", buildFinished(snapshot));
+        }
+      }
+    }
+
+    return { ok: true, data: tick };
+  });
+}
+
+/** Host-only roster for the kick UI. `online` = seen in the last ~15 s. */
+export async function getRoomRoster(code: string): Promise<ActionResult<RosterEntry[]>> {
+  return withAction(async () => {
+    await requireHost();
+    // Only the owning host may see the roster (H-2).
+    const ownedRoomId = await requireOwnedRoom(code);
+    if (!ownedRoomId) {
+      return fail("ROOM_NOT_FOUND", "This room has closed.");
+    }
+
+    const admin = createAdminClient();
+    const { data: room } = await admin
+      .from("rooms")
+      .select("id")
+      .eq("code", code)
+      .maybeSingle();
+    if (!room) return fail("ROOM_NOT_FOUND", "This room has closed.");
+
+    const { data, error } = await admin
+      .from("participants")
+      .select("id, display_name, score, last_seen_at, kicked_at")
+      .eq("room_id", (room as unknown as { id: string }).id)
+      .is("kicked_at", null)
+      .order("score", { ascending: false });
+    if (error) return fail(mapPgError(error), pgErrorMessage(error));
+
+    const onlineCutoff = Date.now() - 15_000;
+    const roster: RosterEntry[] = ((data ?? []) as unknown as {
+      id: string;
+      display_name: string;
+      score: number;
+      last_seen_at: string;
+      kicked_at: string | null;
+    }[]).map((row) => ({
+      participantId: row.id,
+      displayName: row.display_name,
+      score: row.score,
+      online: new Date(row.last_seen_at).getTime() >= onlineCutoff,
+      kickedAt: row.kicked_at,
+    }));
+
+    return { ok: true, data: roster };
   });
 }
