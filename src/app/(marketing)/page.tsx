@@ -11,6 +11,7 @@ import { TesseractHero } from "@/components/tesseract/tesseract-hero";
 import { HeroCta, PulseSurface } from "@/components/layout/hero-interactive";
 import { Container, Eyebrow, Section, SectionHeading } from "@/components/layout/container";
 import { FadeUp, StaggerGroup, StaggerItem } from "@/components/motion/primitives";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import { formatRoomCode } from "@/lib/room-code";
 
 export const revalidate = 3600;
@@ -139,7 +140,7 @@ export default async function HomePage() {
         </span>
         <div aria-hidden className="section-glow" />
         <Container className="relative">
-          <FadeUp>
+          <ScrollReveal>
             <SectionHeading
               title="Featured quizzes"
               description="Pick a category and open a room. Every quiz here is ready for your next session."
@@ -152,8 +153,10 @@ export default async function HomePage() {
                 </Link>
               }
             />
-          </FadeUp>
-          <QuizGrid quizzes={featured} />
+          </ScrollReveal>
+          <ScrollReveal className="mt-4">
+            <QuizGrid quizzes={featured} />
+          </ScrollReveal>
         </Container>
         <div aria-hidden className="section-divider absolute inset-x-0 bottom-0" />
       </Section>
@@ -166,23 +169,25 @@ export default async function HomePage() {
         </span>
         <div aria-hidden className="section-glow" />
         <Container className="relative">
-          <FadeUp>
+          <ScrollReveal>
             <SectionHeading
               title="Browse by category"
               description="Five categories, one live quiz tomb."
             />
-          </FadeUp>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {CATEGORIES.map((category) => (
-              <CategoryTile
-                key={category.value}
-                value={category.value}
-                label={category.label}
-                blurb={category.blurb}
-                count={counts[category.value] ?? 0}
-              />
-            ))}
-          </div>
+          </ScrollReveal>
+          <ScrollReveal className="mt-6">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {CATEGORIES.map((category) => (
+                <CategoryTile
+                  key={category.value}
+                  value={category.value}
+                  label={category.label}
+                  blurb={category.blurb}
+                  count={counts[category.value] ?? 0}
+                />
+              ))}
+            </div>
+          </ScrollReveal>
         </Container>
         <div aria-hidden className="section-divider absolute inset-x-0 bottom-0" />
       </Section>
@@ -194,7 +199,7 @@ export default async function HomePage() {
           Live
         </span>
         <Container className="relative">
-          <FadeUp>
+          <ScrollReveal>
             <div className="mb-12 max-w-2xl">
               <Eyebrow>How it works</Eyebrow>
               <h2 className="font-display mt-3 text-3xl sm:text-4xl">Three steps to a live match.</h2>
@@ -203,8 +208,10 @@ export default async function HomePage() {
                 scoreboard.
               </p>
             </div>
-          </FadeUp>
-          <HowItWorks />
+          </ScrollReveal>
+          <ScrollReveal className="mt-12">
+            <HowItWorks />
+          </ScrollReveal>
         </Container>
       </Section>
     </>
